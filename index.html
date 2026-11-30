@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>index</title>
+    <title>Smile Diary</title>
     <!-- Tailwind CSS 로드 -->
     <script src="https://cdn.tailwindcss.com/3.4.17"></script>
     <!-- Pretendard 웹폰트 로드 (가독성이 뛰어난 한글 모던 폰트) -->
@@ -151,6 +151,10 @@
                             <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
                             <span>먼슬리</span>
                         </button>
+                        <button id="tab-ledger" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">
+                            <i data-lucide="wallet" class="w-3.5 h-3.5"></i>
+                            <span>가계부</span>
+                        </button>
                         <button id="tab-oneline" class="flex items-center gap-1 px-2 sm:px-2.5 py-1 rounded-lg text-xs font-semibold transition whitespace-nowrap">
                             <i data-lucide="notebook-pen" class="w-3.5 h-3.5"></i>
                             <span>한줄일기</span>
@@ -162,7 +166,7 @@
                         <button id="btn-data-menu" title="실시간 동기화 설정 및 백업" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white transition">
                             <i data-lucide="cloud" class="w-4 h-4 text-indigo-400"></i>
                         </button>
-                        <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-72 bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 py-2 z-50 fade-in">
+                        <div id="data-menu-dropdown" class="hidden fixed w-72 max-w-[calc(100vw-1rem)] bg-slate-800 rounded-2xl shadow-2xl border border-slate-700 py-2 z-[60] fade-in">
                             <div class="px-4 py-2 border-b border-slate-700">
                                 <p class="text-xs font-bold text-slate-100 flex items-center gap-1.5">
                                     <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-emerald-400"></i>
@@ -275,7 +279,7 @@
                     <div class="shrink-0 px-3 py-1.5 bg-rose-950/35 border-b border-slate-800 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-rose-400"></span>
-                            <h2 class="text-xs sm:text-sm font-extrabold text-rose-200">디데이 설정</h2>
+                            <h2 class="text-xs sm:text-sm font-extrabold text-slate-100">디데이 설정</h2>
                         </div>
                         <span id="dday-today-label" class="text-[10px] sm:text-[11px] font-semibold text-slate-400 whitespace-nowrap"></span>
                     </div>
@@ -351,7 +355,7 @@
                     <div class="shrink-0 px-3 py-1.5 bg-amber-950/35 border-b border-slate-800 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-amber-400"></span>
-                            <h2 class="text-xs sm:text-sm font-extrabold text-amber-200">루티너리</h2>
+                            <h2 class="text-xs sm:text-sm font-extrabold text-slate-100">루티너리</h2>
                         </div>
                         <span id="routinery-month-label" class="text-[10px] sm:text-[11px] font-semibold text-slate-400 whitespace-nowrap"></span>
                     </div>
@@ -505,6 +509,24 @@
             <div id="monthly-grid" class="flex-1 min-h-0 grid grid-cols-7 gap-1 sm:gap-1.5 overflow-hidden"></div>
         </section>
 
+        <!-- 2-1. 가계부 뷰 컨테이너 (먼슬리와 동일한 달력 템플릿) -->
+        <section id="view-ledger" class="hidden flex-1 min-h-0 h-full flex flex-col fade-in overflow-hidden">
+            <div class="shrink-0 mb-1.5 flex items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-900/90 border border-slate-800 rounded-xl">
+                <span id="ledger-month-label" class="text-xs sm:text-sm font-bold text-slate-100">지출 합계</span>
+                <span id="ledger-month-total" class="text-sm sm:text-base font-extrabold text-amber-300">0원</span>
+            </div>
+            <div class="shrink-0 grid grid-cols-7 gap-1 sm:gap-1.5 mb-1 text-center">
+                <div class="py-0.5 text-[11px] sm:text-xs font-bold text-rose-400">일</div>
+                <div class="py-0.5 text-[11px] sm:text-xs font-semibold text-slate-400">월</div>
+                <div class="py-0.5 text-[11px] sm:text-xs font-semibold text-slate-400">화</div>
+                <div class="py-0.5 text-[11px] sm:text-xs font-semibold text-slate-400">수</div>
+                <div class="py-0.5 text-[11px] sm:text-xs font-semibold text-slate-400">목</div>
+                <div class="py-0.5 text-[11px] sm:text-xs font-semibold text-slate-400">금</div>
+                <div class="py-0.5 text-[11px] sm:text-xs font-bold text-sky-400">토</div>
+            </div>
+            <div id="ledger-grid" class="flex-1 min-h-0 grid grid-cols-7 gap-1 sm:gap-1.5 overflow-hidden"></div>
+        </section>
+
         <!-- 3. 한줄일기 뷰 컨테이너 -->
         <section id="view-oneline" class="hidden flex-1 min-h-0 h-full flex flex-col fade-in overflow-hidden">
             <div class="shrink-0 mb-1.5 flex flex-wrap items-center justify-between gap-1.5 px-1.5 py-1 bg-slate-900/90 border border-slate-800 rounded-xl">
@@ -575,9 +597,35 @@
         </div>
     </div>
 
+    <!-- 가계부 날짜 클릭 시 열리는 지출 내역 모달 -->
+    <div id="expense-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/75 backdrop-blur-xs fade-in">
+        <div class="bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-700/90 overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="px-4 py-3 bg-slate-800/90 border-b border-slate-700/80 flex items-center justify-between shrink-0">
+                <div>
+                    <h2 id="expense-modal-title" class="text-base sm:text-lg font-bold text-slate-100"></h2>
+                    <p class="text-xs text-slate-400 mt-0.5">지출 합계 <span id="expense-modal-total" class="font-bold text-amber-300">0원</span></p>
+                </div>
+                <button id="btn-close-expense-modal" class="p-1.5 rounded-xl text-slate-400 hover:text-slate-100 hover:bg-slate-700 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form id="expense-form" class="p-3 border-b border-slate-800 bg-slate-900 flex gap-2 shrink-0">
+                <input type="text" id="expense-text-input" placeholder="지출 내용" autocomplete="off"
+                    class="flex-1 min-w-0 px-3 py-2 text-sm bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 transition">
+                <input type="number" id="expense-amount-input" placeholder="금액" inputmode="numeric" min="1" step="1"
+                    class="w-24 sm:w-28 shrink-0 px-3 py-2 text-sm bg-slate-800 text-amber-200 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-amber-400 transition">
+                <button type="submit" class="px-3.5 py-2 bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold rounded-xl transition active:scale-95 flex items-center gap-1 shrink-0">
+                    <i data-lucide="plus" class="w-4 h-4"></i>
+                    <span>추가</span>
+                </button>
+            </form>
+            <div id="expense-modal-list" class="p-3 overflow-y-auto flex-1 space-y-1 min-h-[160px] bg-slate-900/60"></div>
+        </div>
+    </div>
+
     <!-- 실시간 클라우드 동기화 설정 모달 -->
-    <div id="sync-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-xs fade-in">
-        <div class="bg-slate-900 w-full max-w-md rounded-2xl shadow-2xl border border-slate-700 p-5 flex flex-col gap-3.5">
+    <div id="sync-modal" class="hidden fixed inset-0 z-[70] flex p-3 sm:p-4 overflow-y-auto bg-black/75 backdrop-blur-xs fade-in">
+        <div class="bg-slate-900 w-full max-w-md m-auto rounded-2xl shadow-2xl border border-slate-700 p-5 flex flex-col gap-3.5">
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2 text-indigo-400">
                     <i data-lucide="cloud-cog" class="w-5 h-5"></i>
@@ -717,6 +765,8 @@
             routines: [],
             routineChecks: {},
             ddays: [],
+            expenses: {},
+            activeExpenseDateStr: null,
             goalFilterCategory: 'ALL',
             onelineFilterEmoji: 'ALL',
             openEmojiPickerDateStr: null,
@@ -812,6 +862,23 @@
                 }));
         }
 
+        function normalizeExpenses(raw) {
+            const out = {};
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+            Object.keys(raw).forEach(k => {
+                if (!Array.isArray(raw[k])) return;
+                const list = raw[k]
+                    .filter(e => e && Number(e.amount) > 0)
+                    .map(e => ({
+                        id: String(e.id || `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`),
+                        text: String(e.text || '지출'),
+                        amount: Math.round(Number(e.amount))
+                    }));
+                if (list.length > 0) out[k] = list;
+            });
+            return out;
+        }
+
         function normalizeDdays(rawList) {
             if (!Array.isArray(rawList)) return [];
             return rawList
@@ -867,6 +934,7 @@
                     if (parsed.routines) state.routines = normalizeRoutines(parsed.routines);
                     if (parsed.routineChecks) state.routineChecks = normalizeRoutineChecks(parsed.routineChecks);
                     if (parsed.ddays) state.ddays = normalizeDdays(parsed.ddays);
+                    if (parsed.expenses) state.expenses = normalizeExpenses(parsed.expenses);
                     state.updatedAt = parsed.updatedAt || 0;
                 }
                 const savedGoals = localStorage.getItem(GOALS_STORAGE_KEY);
@@ -913,6 +981,7 @@
                 routines: state.routines,
                 routineChecks: state.routineChecks,
                 ddays: state.ddays,
+                expenses: state.expenses,
                 updatedAt: state.updatedAt
             };
             try {
@@ -979,6 +1048,7 @@
                     routinesJson: JSON.stringify(payload.routines || state.routines),
                     routineChecksJson: JSON.stringify(payload.routineChecks || state.routineChecks),
                     ddaysJson: JSON.stringify(payload.ddays || state.ddays),
+                    expensesJson: JSON.stringify(payload.expenses || state.expenses),
                     updatedAt: payload.updatedAt
                 });
             } catch (e) {
@@ -1015,6 +1085,7 @@
                                 routines: state.routines,
                                 routineChecks: state.routineChecks,
                                 ddays: state.ddays,
+                                expenses: state.expenses,
                                 updatedAt: Date.now()
                             });
                         }
@@ -1043,6 +1114,7 @@
                             if (typeof remote.routinesJson === 'string') state.routines = normalizeRoutines(JSON.parse(remote.routinesJson));
                             if (typeof remote.routineChecksJson === 'string') state.routineChecks = normalizeRoutineChecks(JSON.parse(remote.routineChecksJson));
                             if (typeof remote.ddaysJson === 'string') state.ddays = normalizeDdays(JSON.parse(remote.ddaysJson));
+                            if (typeof remote.expensesJson === 'string') state.expenses = normalizeExpenses(JSON.parse(remote.expensesJson));
                             state.updatedAt = remote.updatedAt;
                             localStorage.setItem(STORAGE_KEY, JSON.stringify({
                                 todos: state.todos,
@@ -1052,6 +1124,7 @@
                                 routines: state.routines,
                                 routineChecks: state.routineChecks,
                                 ddays: state.ddays,
+                                expenses: state.expenses,
                                 updatedAt: state.updatedAt
                             }));
                             localStorage.setItem(GOALS_STORAGE_KEY, JSON.stringify({
@@ -1107,6 +1180,7 @@
                         if (data.routines) state.routines = normalizeRoutines(data.routines);
                         if (data.routineChecks) state.routineChecks = normalizeRoutineChecks(data.routineChecks);
                         if (data.ddays) state.ddays = normalizeDdays(data.ddays);
+                        if (data.expenses) state.expenses = normalizeExpenses(data.expenses);
                         state.updatedAt = data.updatedAt;
                         renderAll();
                         if (state.activeModalDateStr) renderModalTodoList();
@@ -1128,6 +1202,7 @@
                             if (data.routines) state.routines = normalizeRoutines(data.routines);
                             if (data.routineChecks) state.routineChecks = normalizeRoutineChecks(data.routineChecks);
                             if (data.ddays) state.ddays = normalizeDdays(data.ddays);
+                            if (data.expenses) state.expenses = normalizeExpenses(data.expenses);
                             state.updatedAt = data.updatedAt;
                             renderAll();
                             if (state.activeModalDateStr) renderModalTodoList();
@@ -1693,6 +1768,7 @@
             const tabWeekly = document.getElementById('tab-weekly');
             const tabMonthly = document.getElementById('tab-monthly');
             const tabOneline = document.getElementById('tab-oneline');
+            const tabLedger = document.getElementById('tab-ledger');
 
             if (state.viewMode === 'daily' && state.selectedDateStr) {
                 const d = DateUtils.parseDateStr(state.selectedDateStr);
@@ -1722,6 +1798,7 @@
             tabWeekly.className = state.viewMode === 'weekly' ? activeCls : inactiveCls;
             tabMonthly.className = state.viewMode === 'monthly' ? activeCls : inactiveCls;
             tabOneline.className = state.viewMode === 'oneline' ? activeCls : inactiveCls;
+            if (tabLedger) tabLedger.className = state.viewMode === 'ledger' ? activeCls : inactiveCls;
         }
 
         function addGoalItem(scope, category, text, targetMonth = null) {
@@ -1831,7 +1908,7 @@
 
         function createGoalRowElement(goal, accentBadgeCls) {
             const row = document.createElement('div');
-            row.className = `group flex items-center justify-between gap-1.5 px-2 py-1 rounded-lg border transition bg-transparent ${
+            row.className = `group flex items-center justify-between gap-1.5 px-2 py-0.5 rounded-lg border transition bg-transparent ${
                 goal.completed
                     ? 'border-slate-800/80'
                     : 'border-slate-700/80 hover:border-slate-600'
@@ -1960,7 +2037,7 @@
                     : (d.diff > 0 ? 'bg-rose-500/15 text-rose-300 border-rose-500/30' : 'bg-slate-700/40 text-slate-400 border-slate-600/50');
                 const row = document.createElement('div');
                 row.className = `group flex items-center gap-2 px-2 py-1 rounded-lg border transition whitespace-nowrap ${
-                    d.diff < 0 ? 'bg-slate-800/40 border-slate-800/80' : 'bg-slate-800/85 border-slate-700/80 hover:border-slate-600'
+                    d.diff < 0 ? 'bg-transparent border-slate-800/80' : 'bg-transparent border-slate-700/80 hover:border-slate-600'
                 }`;
                 const dateShort = d.date.replace(/-/g, '.');
                 row.innerHTML = `
@@ -2010,11 +2087,11 @@
                 });
                 const percent = elapsed > 0 ? Math.round((done / elapsed) * 100) : 0;
                 const row = document.createElement('div');
-                row.className = 'flex items-center gap-2 px-2 py-1 rounded-lg border bg-slate-800/85 border-slate-700/80 whitespace-nowrap';
+                row.className = 'flex items-center gap-2 px-2 py-1 rounded-lg border bg-transparent border-slate-700/80 whitespace-nowrap';
                 row.title = `${done}/${elapsed}일 달성`;
                 row.innerHTML = `
                     <span class="w-[38%] shrink-0 truncate text-xs font-medium text-slate-100">${escapeHTML(r.text)}</span>
-                    <div class="flex-1 min-w-0 h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                    <div class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                         <div class="h-full bg-amber-400 transition-all duration-300" style="width: ${percent}%"></div>
                     </div>
                     <span class="w-9 shrink-0 text-right text-[11px] font-bold text-amber-300">${percent}%</span>
@@ -2117,7 +2194,6 @@
                     for (let m = 0; m < 12; m++) {
                         const monthItems = items.filter(g => g.month === m);
                         const monthDone = monthItems.filter(g => g.completed).length;
-                        const isCurMonth = (m === state.currentMonth);
                         const section = document.createElement('div');
                         section.dataset.month = m;
                         section.className = 'space-y-0.5';
@@ -2468,6 +2544,142 @@
             }
         }
 
+        function getDayExpenseTotal(dateStr) {
+            const list = state.expenses[dateStr] || [];
+            return list.reduce((sum, e) => sum + e.amount, 0);
+        }
+
+        function formatWon(n) {
+            return `${Number(n).toLocaleString('ko-KR')}원`;
+        }
+
+        function addExpense(dateStr, text, amount) {
+            const amt = Math.round(Number(amount));
+            if (!(amt > 0)) return false;
+            if (!state.expenses[dateStr]) state.expenses[dateStr] = [];
+            state.expenses[dateStr].push({
+                id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                text: String(text || '').trim() || '지출',
+                amount: amt
+            });
+            saveData();
+            renderAll();
+            return true;
+        }
+
+        function deleteExpense(dateStr, id) {
+            if (!state.expenses[dateStr]) return;
+            state.expenses[dateStr] = state.expenses[dateStr].filter(e => e.id !== id);
+            if (state.expenses[dateStr].length === 0) delete state.expenses[dateStr];
+            saveData();
+            renderAll();
+        }
+
+        function renderExpenseModal() {
+            const dateStr = state.activeExpenseDateStr;
+            const modal = document.getElementById('expense-modal');
+            if (!dateStr || !modal) return;
+            document.getElementById('expense-modal-title').textContent = DateUtils.formatKoreanFull(dateStr);
+            document.getElementById('expense-modal-total').textContent = formatWon(getDayExpenseTotal(dateStr));
+            const listEl = document.getElementById('expense-modal-list');
+            listEl.innerHTML = '';
+            const items = state.expenses[dateStr] || [];
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-600 py-8">등록된 지출 내역이 없습니다.</div>`;
+                return;
+            }
+            items.forEach(e => {
+                const row = document.createElement('div');
+                row.className = 'group flex items-center gap-2 px-2.5 py-1.5 rounded-lg border border-slate-700/80';
+                row.innerHTML = `
+                    <span class="flex-1 min-w-0 truncate text-sm text-slate-100" title="${escapeHTML(e.text)}">${escapeHTML(e.text)}</span>
+                    <span class="shrink-0 text-sm font-bold text-amber-300">${formatWon(e.amount)}</span>
+                `;
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = '삭제';
+                delBtn.className = 'opacity-70 sm:opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-400 rounded transition shrink-0';
+                delBtn.innerHTML = `<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>`;
+                delBtn.addEventListener('click', () => deleteExpense(dateStr, e.id));
+                row.appendChild(delBtn);
+                listEl.appendChild(row);
+            });
+            lucide.createIcons();
+        }
+
+        function openExpenseModal(dateStr) {
+            state.activeExpenseDateStr = dateStr;
+            document.getElementById('expense-modal').classList.remove('hidden');
+            renderExpenseModal();
+            setTimeout(() => document.getElementById('expense-text-input').focus(), 50);
+        }
+
+        function closeExpenseModal() {
+            state.activeExpenseDateStr = null;
+            document.getElementById('expense-modal').classList.add('hidden');
+        }
+
+        function renderLedgerView() {
+            const grid = document.getElementById('ledger-grid');
+            grid.innerHTML = '';
+            const year = state.currentYear;
+            const month = state.currentMonth;
+            const startDayOfWeek = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month + 1, 0).getDate();
+            const prevMonthLastDay = new Date(year, month, 0).getDate();
+            const totalRows = Math.ceil((startDayOfWeek + totalDays) / 7);
+            grid.style.gridTemplateRows = `repeat(${totalRows}, minmax(0, 1fr))`;
+
+            let monthTotal = 0;
+            for (let d = 1; d <= totalDays; d++) {
+                monthTotal += getDayExpenseTotal(DateUtils.toDateStr(new Date(year, month, d)));
+            }
+            document.getElementById('ledger-month-label').textContent = `${year}년 ${month + 1}월 지출 합계`;
+            document.getElementById('ledger-month-total').textContent = formatWon(monthTotal);
+
+            for (let i = 0; i < totalRows * 7; i++) {
+                let cellDate;
+                let isCurrentMonth = true;
+                if (i < startDayOfWeek) {
+                    cellDate = new Date(year, month - 1, prevMonthLastDay - startDayOfWeek + i + 1);
+                    isCurrentMonth = false;
+                } else if (i >= startDayOfWeek + totalDays) {
+                    cellDate = new Date(year, month + 1, i - (startDayOfWeek + totalDays) + 1);
+                    isCurrentMonth = false;
+                } else {
+                    cellDate = new Date(year, month, i - startDayOfWeek + 1);
+                }
+                const dateStr = DateUtils.toDateStr(cellDate);
+                const isToday = (dateStr === state.todayStr);
+                const dayOfWeek = cellDate.getDay();
+                const total = getDayExpenseTotal(dateStr);
+
+                let bgCls = isCurrentMonth
+                    ? 'bg-slate-900/90 border-slate-800 hover:border-slate-600 hover:bg-slate-800/70'
+                    : 'bg-slate-950/50 border-slate-900 text-slate-600 hover:bg-slate-900/40';
+                if (isToday) bgCls = 'bg-indigo-950/45 border-2 border-indigo-400 ring-1 ring-indigo-500/40 shadow-md z-10';
+
+                let dayColorClass = 'text-slate-200';
+                if (!isCurrentMonth) dayColorClass = 'text-slate-600';
+                else if (dayOfWeek === 0) dayColorClass = 'text-rose-400';
+                else if (dayOfWeek === 6) dayColorClass = 'text-sky-400';
+
+                const cell = document.createElement('div');
+                cell.className = `h-full min-h-0 p-1 sm:p-1.5 rounded-lg sm:rounded-xl border transition-all cursor-pointer flex flex-col overflow-hidden select-none ${bgCls}`;
+                const dateNum = isToday
+                    ? `<span class="inline-flex items-center justify-center w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-indigo-500 text-white font-bold text-[11px] sm:text-xs">${cellDate.getDate()}</span>`
+                    : `<span class="text-[11px] sm:text-xs font-bold ${dayColorClass} px-0.5">${cellDate.getDate()}</span>`;
+                cell.innerHTML = `
+                    <div class="shrink-0 flex items-center justify-between gap-1">${dateNum}</div>
+                    <div class="flex-1 min-h-0 flex items-end justify-end">
+                        ${total > 0 ? `<span class="text-[10px] sm:text-xs font-bold ${isCurrentMonth ? 'text-amber-300' : 'text-amber-300/50'} truncate">${formatWon(total)}</span>` : ''}
+                    </div>
+                `;
+                cell.addEventListener('click', () => openExpenseModal(dateStr));
+                grid.appendChild(cell);
+            }
+        }
+
         function renderMonthlyView() {
             const grid = document.getElementById('monthly-grid');
             grid.innerHTML = '';
@@ -2543,10 +2755,16 @@
                     ? `<span class="text-[9px] font-semibold px-1 py-0.2 rounded bg-slate-800 text-slate-300">${todoOnly.length > 0 ? `${completedCount}/${todoOnly.length}` : dayItems.length}</span>`
                     : '';
 
+                const dayExpenseTotal = getDayExpenseTotal(dateStr);
+                const expenseBadge = dayExpenseTotal > 0
+                    ? `<span class="text-[9px] sm:text-[10px] font-bold text-amber-300 truncate min-w-0" title="지출 합계">${dayExpenseTotal.toLocaleString('ko-KR')}</span>`
+                    : '';
+
                 topRow.innerHTML = `
                     <div class="flex items-center gap-1 min-w-0">
                         ${dateNumBadge}
                         ${onelineEmojiBadge}
+                        ${expenseBadge}
                     </div>
                     ${countBadge}
                 `;
@@ -2596,13 +2814,13 @@
             row.dataset.itemId = item.id;
 
             if (isEvent) {
-                row.className = `long-press-draggable group flex items-start justify-between gap-1 ${compact ? 'px-1.5 py-1' : 'px-2.5 py-1.5'} rounded-lg border transition ${
+                row.className = `long-press-draggable group flex items-start justify-between gap-1 ${compact ? 'px-1.5 py-0.5' : 'px-2.5 py-1'} rounded-lg border transition ${
                     item.completed
                         ? 'bg-transparent border-emerald-800/50'
                         : 'bg-transparent border-emerald-800/50 hover:border-emerald-500/60'
                 }`;
             } else {
-                row.className = `long-press-draggable group flex items-start justify-between gap-1 ${compact ? 'px-1.5 py-1' : 'px-2.5 py-1.5'} rounded-lg border transition bg-transparent ${
+                row.className = `long-press-draggable group flex items-start justify-between gap-1 ${compact ? 'px-1.5 py-0.5' : 'px-2.5 py-1'} rounded-lg border transition bg-transparent ${
                     item.completed
                         ? 'border-slate-800/80'
                         : 'border-slate-700/80 hover:border-indigo-500/50'
@@ -2855,7 +3073,7 @@
             state.routines.forEach(r => {
                 const isDone = checked.has(r.id);
                 const row = document.createElement('div');
-                row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-1 rounded-lg border transition bg-transparent ${
+                row.className = `group flex items-center justify-between gap-1.5 px-2.5 py-0.5 rounded-lg border transition bg-transparent ${
                     isDone ? 'border-slate-800/80' : 'border-slate-700/80 hover:border-amber-500/50'
                 }`;
 
@@ -2920,7 +3138,9 @@
             const monthlySection = document.getElementById('view-monthly');
             const weeklySection = document.getElementById('view-weekly');
             const onelineSection = document.getElementById('view-oneline');
+            const ledgerSection = document.getElementById('view-ledger');
 
+            if (ledgerSection) ledgerSection.classList.add('hidden');
             if (goalsSection) goalsSection.classList.add('hidden');
             dailySection.classList.add('hidden');
             weeklySection.classList.add('hidden');
@@ -2940,10 +3160,15 @@
             } else if (state.viewMode === 'monthly') {
                 monthlySection.classList.remove('hidden');
                 renderMonthlyView();
+            } else if (state.viewMode === 'ledger') {
+                ledgerSection.classList.remove('hidden');
+                renderLedgerView();
             } else if (state.viewMode === 'oneline') {
                 onelineSection.classList.remove('hidden');
                 renderOnelineView();
             }
+
+            if (state.activeExpenseDateStr) renderExpenseModal();
 
             lucide.createIcons();
         }
@@ -3056,6 +3281,29 @@
                 state.viewMode = 'monthly';
                 localStorage.setItem(VIEW_STATE_KEY, 'monthly');
                 renderAll();
+            });
+
+            document.getElementById('tab-ledger').addEventListener('click', () => {
+                state.viewMode = 'ledger';
+                localStorage.setItem(VIEW_STATE_KEY, 'ledger');
+                renderAll();
+            });
+
+            document.getElementById('expense-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const textInput = document.getElementById('expense-text-input');
+                const amountInput = document.getElementById('expense-amount-input');
+                if (addExpense(state.activeExpenseDateStr, textInput.value, amountInput.value)) {
+                    textInput.value = '';
+                    amountInput.value = '';
+                    textInput.focus();
+                } else {
+                    showToast('금액을 1원 이상 입력해주세요.', 'error');
+                }
+            });
+            document.getElementById('btn-close-expense-modal').addEventListener('click', closeExpenseModal);
+            document.getElementById('expense-modal').addEventListener('click', (e) => {
+                if (e.target.id === 'expense-modal') closeExpenseModal();
             });
 
             document.getElementById('tab-oneline').addEventListener('click', () => {
@@ -3195,7 +3443,7 @@
                     const base = DateUtils.parseDateStr(state.selectedDateStr || state.todayStr);
                     base.setDate(base.getDate() - 1);
                     state.selectedDateStr = DateUtils.toDateStr(base);
-                } else if (['monthly', 'oneline', 'goals'].includes(state.viewMode)) {
+                } else if (['monthly', 'ledger', 'oneline', 'goals'].includes(state.viewMode)) {
                     state.currentMonth--;
                     if (state.currentMonth < 0) {
                         state.currentMonth = 11;
@@ -3212,7 +3460,7 @@
                     const base = DateUtils.parseDateStr(state.selectedDateStr || state.todayStr);
                     base.setDate(base.getDate() + 1);
                     state.selectedDateStr = DateUtils.toDateStr(base);
-                } else if (['monthly', 'oneline', 'goals'].includes(state.viewMode)) {
+                } else if (['monthly', 'ledger', 'oneline', 'goals'].includes(state.viewMode)) {
                     state.currentMonth++;
                     if (state.currentMonth > 11) {
                         state.currentMonth = 0;
@@ -3280,8 +3528,21 @@
             const dataMenuBtn = document.getElementById('btn-data-menu');
             const dataDropdown = document.getElementById('data-menu-dropdown');
 
+            // 헤더의 스크롤/블러 영역에 잘리지 않도록 메뉴를 body로 옮겨 화면 기준으로 배치
+            document.body.appendChild(dataDropdown);
+            const positionDataDropdown = () => {
+                const r = dataMenuBtn.getBoundingClientRect();
+                dataDropdown.style.top = `${Math.round(r.bottom + 8)}px`;
+                dataDropdown.style.right = `${Math.max(8, Math.round(window.innerWidth - r.right))}px`;
+                dataDropdown.style.left = 'auto';
+            };
+            window.addEventListener('resize', () => {
+                if (!dataDropdown.classList.contains('hidden')) positionDataDropdown();
+            });
+
             dataMenuBtn.addEventListener('click', (e) => {
                 e.stopPropagation();
+                positionDataDropdown();
                 dataDropdown.classList.toggle('hidden');
             });
 
@@ -3352,6 +3613,7 @@
                     routines: state.routines,
                     routineChecks: state.routineChecks,
                     ddays: state.ddays,
+                    expenses: state.expenses,
                     updatedAt: state.updatedAt || Date.now()
                 };
                 const dataStr = JSON.stringify(exportPayload, null, 2);
@@ -3385,7 +3647,8 @@
                             goals: normalizeGoalsList(parsed.goals || []),
                             routines: normalizeRoutines(parsed.routines || []),
                             routineChecks: normalizeRoutineChecks(parsed.routineChecks || {}),
-                            ddays: normalizeDdays(parsed.ddays || [])
+                            ddays: normalizeDdays(parsed.ddays || []),
+                            expenses: normalizeExpenses(parsed.expenses || {})
                         };
                         document.getElementById('confirm-modal').classList.remove('hidden');
                     } catch (err) {
@@ -3410,6 +3673,7 @@
                 state.routines = state.pendingImportData.routines || [];
                 state.routineChecks = state.pendingImportData.routineChecks || {};
                 state.ddays = state.pendingImportData.ddays || [];
+                state.expenses = state.pendingImportData.expenses || {};
                     saveData();
                     renderAll();
                     showToast('데이터가 성공적으로 복원 및 동기화되었습니다!', 'success');
