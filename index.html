@@ -321,12 +321,12 @@
                     </form>
                 </div>
 
-                <!-- 5. (올해의) 월별목표 -->
+                <!-- 5. 위시리스트 (체크리스트) -->
                 <div class="min-h-[210px] md:min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/95 border border-slate-800 overflow-hidden">
                     <div class="shrink-0 px-3 py-1.5 bg-emerald-950/35 border-b border-slate-800 flex items-center justify-between gap-2">
                         <div class="flex items-center gap-1.5">
                             <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-                            <h2 id="goal-title-month" class="text-xs sm:text-sm font-extrabold text-slate-100">2026년 11월 월별목표</h2>
+                            <h2 id="goal-title-month" class="text-xs sm:text-sm font-extrabold text-slate-100">위시리스트</h2>
                         </div>
                         <div class="flex items-center gap-1.5">
                             <div class="w-16 sm:w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden">
@@ -337,12 +337,9 @@
                     </div>
                     <div id="goal-list-month" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-0.5"></div>
                     <form data-goal-scope="month" class="goal-add-form shrink-0 p-1.5 border-t border-slate-800 flex gap-1 bg-slate-900">
-                        <select name="targetMonth" id="goal-month-select" aria-label="목표 월 선택"
-                            class="px-1.5 py-1 text-[11px] font-semibold bg-slate-800 text-emerald-200 border border-slate-700 rounded-lg focus:outline-none focus:border-emerald-400 cursor-pointer shrink-0">
-                        </select>
                         <input type="text" name="category" list="goal-category-suggestions" placeholder="분류" autocomplete="off"
                             class="w-14 sm:w-16 shrink-0 px-1.5 py-1 text-[11px] bg-slate-800 text-emerald-200 placeholder-slate-500 border border-slate-700 rounded-lg focus:outline-none focus:border-emerald-400">
-                        <input type="text" name="text" placeholder="월별목표 입력..." autocomplete="off"
+                        <input type="text" name="text" placeholder="위시리스트 입력..." autocomplete="off"
                             class="flex-1 min-w-0 px-2 py-1 text-xs bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-lg focus:outline-none focus:border-emerald-400">
                         <button type="submit" class="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold rounded-lg transition active:scale-95 shrink-0 flex items-center gap-0.5">
                             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
@@ -430,31 +427,6 @@
                     </form>
                 </div>
 
-                <!-- 한줄일기 내용 칸 -->
-                <div class="min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
-                    <div class="shrink-0 px-3 py-1.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between">
-                        <span class="text-xs font-bold text-indigo-300">한줄일기</span>
-                        <span id="daily-oneline-status" class="text-[10px] font-semibold text-slate-400">연동됨</span>
-                    </div>
-                    <form id="daily-oneline-form" class="flex-1 min-h-0 flex flex-col p-2.5 gap-2 overflow-y-auto">
-                        <div class="shrink-0">
-                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">오늘 기분</label>
-                            <div id="daily-emoji-selector" class="flex items-center gap-1.5 flex-wrap"></div>
-                        </div>
-                        <div class="flex-1 min-h-[72px] flex flex-col">
-                            <label for="daily-oneline-input" class="block text-[11px] font-semibold text-slate-400 mb-1">한줄일기 내용</label>
-                            <textarea id="daily-oneline-input" placeholder="..."
-                                class="flex-1 w-full min-h-[68px] px-3 py-2 text-xs sm:text-sm bg-slate-800/90 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400 resize-none"></textarea>
-                        </div>
-                        <div class="shrink-0 flex justify-end">
-                            <button type="submit" id="daily-oneline-save-btn" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition active:scale-95 flex items-center gap-1.5">
-                                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.5]"></i>
-                                <span>저장</span>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
                 <!-- 루틴 칸 -->
                 <div class="min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
                     <div class="shrink-0 px-3 py-1.5 bg-amber-950/35 border-b border-slate-800 flex items-center justify-between gap-2">
@@ -480,6 +452,31 @@
                         </button>
                     </form>
                 </div>
+
+                <!-- 한줄일기 내용 칸 -->
+                <div class="min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
+                    <div class="shrink-0 px-3 py-1.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between">
+                        <span class="text-xs font-bold text-indigo-300">한줄일기</span>
+                        <span id="daily-oneline-status" class="text-[10px] font-semibold text-slate-400">연동됨</span>
+                    </div>
+                    <form id="daily-oneline-form" class="flex-1 min-h-0 flex flex-col p-2.5 gap-2 overflow-y-auto">
+                        <div class="shrink-0">
+                            <label class="block text-[11px] font-semibold text-slate-400 mb-1">오늘 기분</label>
+                            <div id="daily-emoji-selector" class="flex items-center gap-1.5 flex-wrap"></div>
+                        </div>
+                        <div class="flex-1 min-h-[72px] flex flex-col">
+                            <label for="daily-oneline-input" class="block text-[11px] font-semibold text-slate-400 mb-1">한줄일기 내용</label>
+                            <textarea id="daily-oneline-input" placeholder="..."
+                                class="flex-1 w-full min-h-[68px] px-3 py-2 text-xs sm:text-sm bg-slate-800/90 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400 resize-none"></textarea>
+                        </div>
+                        <div class="shrink-0 flex justify-end">
+                            <button type="submit" id="daily-oneline-save-btn" class="px-3.5 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition active:scale-95 flex items-center gap-1.5">
+                                <i data-lucide="check" class="w-3.5 h-3.5 stroke-[2.5]"></i>
+                                <span>저장</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </section>
 
@@ -497,6 +494,13 @@
 
         <!-- 2. 먼슬리(월간) 뷰 컨테이너 -->
         <section id="view-monthly" class="hidden flex-1 min-h-0 h-full flex flex-col fade-in overflow-hidden">
+            <div class="shrink-0 mb-1 flex items-center justify-between gap-2 px-1">
+                <span id="monthly-export-label" class="text-xs sm:text-sm font-bold text-slate-100"></span>
+                <button type="button" id="monthly-export-image" data-export-hide title="이번 달 먼슬리를 이미지로 저장" class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition active:scale-95 whitespace-nowrap flex items-center gap-1">
+                    <i data-lucide="camera" class="w-3 h-3"></i>
+                    <span>이미지 저장</span>
+                </button>
+            </div>
             <div class="shrink-0 grid grid-cols-7 gap-1 sm:gap-1.5 mb-1 text-center">
                 <div class="py-0.5 text-[11px] sm:text-xs font-bold text-rose-400">일</div>
                 <div class="py-0.5 text-[11px] sm:text-xs font-semibold text-slate-400">월</div>
@@ -513,7 +517,13 @@
         <section id="view-ledger" class="hidden flex-1 min-h-0 h-full flex flex-col fade-in overflow-hidden">
             <div class="shrink-0 mb-1.5 flex items-center justify-between gap-2 px-2.5 py-1.5 bg-slate-900/90 border border-slate-800 rounded-xl">
                 <span id="ledger-month-label" class="text-xs sm:text-sm font-bold text-slate-100">지출 합계</span>
-                <span id="ledger-month-total" class="text-sm sm:text-base font-extrabold text-amber-300">0원</span>
+                <div class="flex items-center gap-2">
+                    <span id="ledger-month-total" class="text-sm sm:text-base font-extrabold text-amber-300">0원</span>
+                    <button type="button" id="ledger-export-image" data-export-hide title="가계부를 이미지로 저장" class="px-2 py-0.5 text-[11px] font-semibold bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg transition active:scale-95 whitespace-nowrap flex items-center gap-1">
+                        <i data-lucide="camera" class="w-3 h-3"></i>
+                        <span>이미지 저장</span>
+                    </button>
+                </div>
             </div>
             <div class="shrink-0 grid grid-cols-7 gap-1 sm:gap-1.5 mb-1 text-center">
                 <div class="py-0.5 text-[11px] sm:text-xs font-bold text-rose-400">일</div>
@@ -698,6 +708,42 @@
         const MOOD_EMOJIS = ['❤️', '☀️', '☁️', '🌧️'];
         const ALL_MOOD_EMOJIS_SET = new Set(MOOD_EMOJIS);
         const DEFAULT_GOAL_CATEGORIES = ['건강', '커리어', '재테크', '자기계발', '관계', '취미'];
+
+        // 한글 입력(IME) 중 엔터로 추가할 때, 입력란을 비운 뒤 마지막 글자가 다시 남는 문제 방지
+        (function setupImeEnterFix() {
+            const pending = new Map();
+            const textSel = 'input[type="text"], input:not([type])';
+            document.addEventListener('submit', (e) => {
+                const form = e.target;
+                if (!(form instanceof HTMLFormElement)) return;
+                const until = Date.now() + 600;
+                const inputs = Array.from(form.querySelectorAll(textSel));
+                inputs.forEach(inp => pending.set(inp, { pre: inp.value, until, cleared: false }));
+                setTimeout(() => {
+                    inputs.forEach(inp => {
+                        const st = pending.get(inp);
+                        if (!st) return;
+                        if (inp.value !== st.pre) {
+                            st.cleared = true;
+                            if (inp.value !== '') inp.value = '';
+                        }
+                    });
+                }, 0);
+                [60, 150, 350].forEach(ms => setTimeout(() => {
+                    inputs.forEach(inp => {
+                        const st = pending.get(inp);
+                        if (st && st.cleared && inp.value !== '') inp.value = '';
+                    });
+                }, ms));
+                setTimeout(() => inputs.forEach(inp => pending.delete(inp)), 700);
+            }, true);
+            const clearRemnant = (e) => {
+                const st = pending.get(e.target);
+                if (st && st.cleared && Date.now() < st.until && e.target.value !== '') e.target.value = '';
+            };
+            document.addEventListener('compositionend', clearRemnant, true);
+            document.addEventListener('input', clearRemnant, true);
+        })();
 
         // 대한민국(Asia/Seoul) 기준 현재 시각을 반환 (기기 시간대와 무관)
         function nowKST() {
@@ -1847,7 +1893,7 @@
             return state.goals.filter(g => {
                 if (g.scope !== scope) return false;
                 if (scope === 'year') return g.year === state.currentYear;
-                if (scope === 'month') return g.year === state.currentYear;
+                if (scope === 'month') return true; // 위시리스트는 연/월과 무관하게 계속 표시
                 return true;
             });
         }
@@ -1956,6 +2002,7 @@
                     }
                 };
                 editInput.addEventListener('keydown', (ev) => {
+                        if (ev.isComposing || ev.keyCode === 229) return;
                     if (ev.key === 'Enter') {
                         ev.preventDefault();
                         commit();
@@ -2109,7 +2156,7 @@
             const monthSelect = document.getElementById('goal-month-select');
 
             if (yearTitle) yearTitle.textContent = `${state.currentYear}년 올해목표`;
-            if (monthTitle) monthTitle.textContent = `${state.currentYear}년 월별목표`;
+            if (monthTitle) monthTitle.textContent = '위시리스트';
 
             if (monthSelect) {
                 if (monthSelect.options.length !== 12) {
@@ -2160,7 +2207,7 @@
                     rateId: 'goal-rate-month',
                     barId: 'goal-bar-month',
                     badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
-                    emptyText: `${state.currentMonth + 1}월 월별목표가 없습니다.`
+                    emptyText: '위시리스트가 비어 있습니다.'
                 }
             ];
 
@@ -2190,37 +2237,7 @@
 
                 const prevScrollTop = listEl.scrollTop;
                 listEl.innerHTML = '';
-                if (meta.scope === 'month') {
-                    for (let m = 0; m < 12; m++) {
-                        const monthItems = items.filter(g => g.month === m);
-                        const monthDone = monthItems.filter(g => g.completed).length;
-                        const section = document.createElement('div');
-                        section.dataset.month = m;
-                        section.className = 'space-y-0.5';
-
-                        const head = document.createElement('div');
-                        head.className = `flex items-center justify-between px-1 pt-1 text-[11px] font-bold text-slate-400`;
-                        head.innerHTML = `<span>${m + 1}월</span><span class="text-[10px] font-semibold text-slate-500">${monthItems.length > 0 ? `${monthDone}/${monthItems.length}` : ''}</span>`;
-                        section.appendChild(head);
-
-                        if (monthItems.length === 0) {
-                            const empty = document.createElement('div');
-                            empty.className = 'px-2 py-1 text-[11px] text-slate-600';
-                            empty.textContent = '-';
-                            section.appendChild(empty);
-                        } else {
-                            monthItems.forEach(g => section.appendChild(createGoalRowElement(g, meta.badgeCls)));
-                        }
-                        listEl.appendChild(section);
-                    }
-                    if (prevScrollTop > 0 || goalMonthListScrolled) {
-                        listEl.scrollTop = prevScrollTop;
-                    } else {
-                        const curSection = listEl.querySelector(`[data-month="${state.currentMonth}"]`);
-                        if (curSection) listEl.scrollTop = Math.max(0, curSection.offsetTop - listEl.offsetTop - 4);
-                        goalMonthListScrolled = true;
-                    }
-                } else if (items.length === 0) {
+                if (items.length === 0) {
                     listEl.innerHTML = `<div class="h-full flex items-center justify-center text-xs text-slate-600 text-center py-4">${escapeHTML(meta.emptyText)}</div>`;
                 } else {
                     items.forEach(g => {
@@ -2364,6 +2381,40 @@
                 showToast('이미지 저장 중 오류가 발생했습니다.', 'error');
             } finally {
                 wrap.remove();
+            }
+        }
+
+        async function exportViewSectionAsImage(sectionId, filePrefix, toastLabel, labelText) {
+            const el = document.getElementById(sectionId);
+            if (!el) return;
+            if (typeof html2canvas === 'undefined') {
+                showToast('이미지 캡처 라이브러리를 불러오는 중입니다. 잠시 후 다시 시도해주세요.', 'error');
+                return;
+            }
+            try {
+                showToast(`${toastLabel} 이미지를 생성하고 있습니다...`, 'info');
+                const canvas = await html2canvas(el, {
+                    backgroundColor: '#0B1120',
+                    scale: 1.5,
+                    useCORS: true,
+                    onclone: (doc) => {
+                        const root = doc.getElementById(sectionId);
+                        if (!root) return;
+                        root.querySelectorAll('[data-export-hide]').forEach(b => { b.style.display = 'none'; });
+                        const label = root.querySelector('#monthly-export-label');
+                        if (label) label.textContent = labelText;
+                    }
+                });
+                const a = document.createElement('a');
+                a.href = canvas.toDataURL('image/png');
+                a.download = `${filePrefix}-${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}.png`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                showToast(`${toastLabel} 이미지가 저장되었습니다!`, 'success');
+            } catch (err) {
+                console.error('이미지 저장 오류:', err);
+                showToast('이미지 저장 중 오류가 발생했습니다.', 'error');
             }
         }
 
@@ -2903,6 +2954,7 @@
                 };
 
                 editInput.addEventListener('keydown', (ev) => {
+                        if (ev.isComposing || ev.keyCode === 229) return;
                     if (ev.key === 'Enter') {
                         ev.preventDefault();
                         commitEdit();
@@ -2946,7 +2998,7 @@
             } else {
                 btnEvent.className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold border transition bg-blue-600 text-white border-blue-400';
                 btnTodo.className = 'flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold border transition bg-slate-800 text-slate-300 border-slate-700 hover:border-slate-500';
-                input.placeholder = '이벤트나 메모를 입력하세요 (달력에 파란색/초록색으로 표시)...';
+                input.placeholder = '이벤트나 메모를 입력하세요 (달력에 초록색으로 표시)...';
             }
         }
 
@@ -3106,6 +3158,7 @@
                         else renderAll();
                     };
                     editInput.addEventListener('keydown', (ev) => {
+                        if (ev.isComposing || ev.keyCode === 229) return;
                         if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
                         else if (ev.key === 'Escape') renderAll();
                     });
@@ -3227,6 +3280,15 @@
             const exportGoalsImgBtn = document.getElementById('btn-export-goals-image');
             if (exportGoalsImgBtn) {
                 exportGoalsImgBtn.addEventListener('click', exportGoalsTabAsImage);
+            }
+
+            const monthlyExportBtn = document.getElementById('monthly-export-image');
+            if (monthlyExportBtn) {
+                monthlyExportBtn.addEventListener('click', () => exportViewSectionAsImage('view-monthly', 'monthly', '먼슬리', `${state.currentYear}년 ${state.currentMonth + 1}월`));
+            }
+            const ledgerExportBtn = document.getElementById('ledger-export-image');
+            if (ledgerExportBtn) {
+                ledgerExportBtn.addEventListener('click', () => exportViewSectionAsImage('view-ledger', 'ledger', '가계부', ''));
             }
 
             const exportOnelineImgBtn = document.getElementById('oneline-export-image');
