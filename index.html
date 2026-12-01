@@ -701,6 +701,7 @@
         const ONELINE_STORAGE_KEY = 'my_personal_diary_oneline_v1';
         const ONELINE_EMOJI_STORAGE_KEY = 'my_personal_diary_oneline_emoji_v1';
         const GOALS_STORAGE_KEY = 'my_personal_diary_goals_v1';
+        const EXTRAS_STORAGE_KEY = 'my_personal_diary_extras_v1'; // 가계부/루틴/디데이 별도 백업 저장소
         const VIEW_STATE_KEY = 'my_personal_diary_view_v2';
         const SYNC_CONFIG_KEY = 'my_personal_diary_sync_cfg_v1';
 
@@ -962,6 +963,12 @@
                 }));
         }
 
+        // 다른 기기/탭에서 비어 있는 데이터가 들어와도 내 기존 데이터를 덮어쓰지 않도록 보호
+        function keepIfRemoteEmpty(local, remote) {
+            const isEmpty = v => Array.isArray(v) ? v.length === 0 : Object.keys(v || {}).length === 0;
+            return (isEmpty(remote) && !isEmpty(local)) ? local : remote;
+        }
+
         function loadData() {
             try {
                 const saved = localStorage.getItem(STORAGE_KEY);
@@ -1010,6 +1017,15 @@
                         state.updatedAt = parsedEmoji.updatedAt;
                     }
                 }
+                const savedExtras = localStorage.getItem(EXTRAS_STORAGE_KEY);
+                if (savedExtras) {
+                    const ex = JSON.parse(savedExtras);
+                    const isEmpty = v => Array.isArray(v) ? v.length === 0 : Object.keys(v || {}).length === 0;
+                    if (isEmpty(state.routines) && ex.routines) state.routines = normalizeRoutines(ex.routines);
+                    if (isEmpty(state.routineChecks) && ex.routineChecks) state.routineChecks = normalizeRoutineChecks(ex.routineChecks);
+                    if (isEmpty(state.ddays) && ex.ddays) state.ddays = normalizeDdays(ex.ddays);
+                    if (isEmpty(state.expenses) && ex.expenses) state.expenses = normalizeExpenses(ex.expenses);
+                }
                 // 첫 진입 화면은 항상 위클리로 유지
                 state.viewMode = 'weekly';
             } catch (e) {
@@ -1043,6 +1059,13 @@
                 }));
                 localStorage.setItem(ONELINE_EMOJI_STORAGE_KEY, JSON.stringify({
                     onelineEmojis: state.onelineEmojis,
+                    updatedAt: state.updatedAt
+                }));
+                localStorage.setItem(EXTRAS_STORAGE_KEY, JSON.stringify({
+                    routines: state.routines,
+                    routineChecks: state.routineChecks,
+                    ddays: state.ddays,
+                    expenses: state.expenses,
                     updatedAt: state.updatedAt
                 }));
             } catch (e) {
@@ -1157,10 +1180,10 @@
                             state.onelineEntries = normalizeOnelineMap(parsedOneline);
                             state.onelineEmojis = normalizeOnelineEmojiMap(parsedOnelineEmoji);
                             state.goals = normalizeGoalsList(parsedGoals);
-                            if (typeof remote.routinesJson === 'string') state.routines = normalizeRoutines(JSON.parse(remote.routinesJson));
-                            if (typeof remote.routineChecksJson === 'string') state.routineChecks = normalizeRoutineChecks(JSON.parse(remote.routineChecksJson));
-                            if (typeof remote.ddaysJson === 'string') state.ddays = normalizeDdays(JSON.parse(remote.ddaysJson));
-                            if (typeof remote.expensesJson === 'string') state.expenses = normalizeExpenses(JSON.parse(remote.expensesJson));
+                            if (typeof remote.routinesJson === 'string') state.routines = keepIfRemoteEmpty(state.routines, normalizeRoutines(JSON.parse(remote.routinesJson)));
+                            if (typeof remote.routineChecksJson === 'string') state.routineChecks = keepIfRemoteEmpty(state.routineChecks, normalizeRoutineChecks(JSON.parse(remote.routineChecksJson)));
+                            if (typeof remote.ddaysJson === 'string') state.ddays = keepIfRemoteEmpty(state.ddays, normalizeDdays(JSON.parse(remote.ddaysJson)));
+                            if (typeof remote.expensesJson === 'string') state.expenses = keepIfRemoteEmpty(state.expenses, normalizeExpenses(JSON.parse(remote.expensesJson)));
                             state.updatedAt = remote.updatedAt;
                             localStorage.setItem(STORAGE_KEY, JSON.stringify({
                                 todos: state.todos,
@@ -1223,10 +1246,10 @@
                         if (data.goals) {
                             state.goals = normalizeGoalsList(data.goals);
                         }
-                        if (data.routines) state.routines = normalizeRoutines(data.routines);
-                        if (data.routineChecks) state.routineChecks = normalizeRoutineChecks(data.routineChecks);
-                        if (data.ddays) state.ddays = normalizeDdays(data.ddays);
-                        if (data.expenses) state.expenses = normalizeExpenses(data.expenses);
+                        if (data.routines) state.routines = keepIfRemoteEmpty(state.routines, normalizeRoutines(data.routines));
+                        if (data.routineChecks) state.routineChecks = keepIfRemoteEmpty(state.routineChecks, normalizeRoutineChecks(data.routineChecks));
+                        if (data.ddays) state.ddays = keepIfRemoteEmpty(state.ddays, normalizeDdays(data.ddays));
+                        if (data.expenses) state.expenses = keepIfRemoteEmpty(state.expenses, normalizeExpenses(data.expenses));
                         state.updatedAt = data.updatedAt;
                         renderAll();
                         if (state.activeModalDateStr) renderModalTodoList();
@@ -1245,10 +1268,10 @@
                             if (data.onelineEntries) state.onelineEntries = normalizeOnelineMap(data.onelineEntries);
                             if (data.onelineEmojis) state.onelineEmojis = normalizeOnelineEmojiMap(data.onelineEmojis);
                             if (data.goals) state.goals = normalizeGoalsList(data.goals);
-                            if (data.routines) state.routines = normalizeRoutines(data.routines);
-                            if (data.routineChecks) state.routineChecks = normalizeRoutineChecks(data.routineChecks);
-                            if (data.ddays) state.ddays = normalizeDdays(data.ddays);
-                            if (data.expenses) state.expenses = normalizeExpenses(data.expenses);
+                            if (data.routines) state.routines = keepIfRemoteEmpty(state.routines, normalizeRoutines(data.routines));
+                            if (data.routineChecks) state.routineChecks = keepIfRemoteEmpty(state.routineChecks, normalizeRoutineChecks(data.routineChecks));
+                            if (data.ddays) state.ddays = keepIfRemoteEmpty(state.ddays, normalizeDdays(data.ddays));
+                            if (data.expenses) state.expenses = keepIfRemoteEmpty(state.expenses, normalizeExpenses(data.expenses));
                             state.updatedAt = data.updatedAt;
                             renderAll();
                             if (state.activeModalDateStr) renderModalTodoList();
@@ -2109,15 +2132,8 @@
             const year = state.currentYear;
             const month = state.currentMonth;
             const lastDay = new Date(year, month + 1, 0).getDate();
-            const today = DateUtils.parseDateStr(state.todayStr || DateUtils.toDateStr(nowKST()));
-            const monthIdx = year * 12 + month;
-            const todayIdx = today.getFullYear() * 12 + today.getMonth();
-            let elapsed = 0;
-            if (monthIdx < todayIdx) elapsed = lastDay;
-            else if (monthIdx === todayIdx) elapsed = today.getDate();
-
             const labelEl = document.getElementById('routinery-month-label');
-            if (labelEl) labelEl.textContent = `${year}년 ${month + 1}월 달성도`;
+            if (labelEl) labelEl.textContent = `${year}년 ${month + 1}월 달성도 (${lastDay}일 기준)`;
 
             listEl.innerHTML = '';
             if (state.routines.length === 0) {
@@ -2130,17 +2146,18 @@
                 Object.keys(state.routineChecks).forEach(k => {
                     if (!k.startsWith(prefix)) return;
                     const day = Number(k.slice(8, 10));
-                    if (day <= elapsed && state.routineChecks[k].includes(r.id)) done++;
+                    if (day >= 1 && day <= lastDay && state.routineChecks[k].includes(r.id)) done++;
                 });
-                const percent = elapsed > 0 ? Math.round((done / elapsed) * 100) : 0;
+                const percent = lastDay > 0 ? Math.round((done / lastDay) * 100) : 0;
                 const row = document.createElement('div');
                 row.className = 'flex items-center gap-2 px-2 py-1 rounded-lg border bg-transparent border-slate-700/80 whitespace-nowrap';
-                row.title = `${done}/${elapsed}일 달성`;
+                row.title = `${month + 1}월 ${lastDay}일 중 ${done}일 달성`;
                 row.innerHTML = `
-                    <span class="w-[38%] shrink-0 truncate text-xs font-medium text-slate-100">${escapeHTML(r.text)}</span>
+                    <span class="w-[34%] shrink-0 truncate text-xs font-medium text-slate-100">${escapeHTML(r.text)}</span>
                     <div class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-full overflow-hidden">
                         <div class="h-full bg-amber-400 transition-all duration-300" style="width: ${percent}%"></div>
                     </div>
+                    <span class="shrink-0 text-[10px] font-semibold text-slate-400">${done}/${lastDay}</span>
                     <span class="w-9 shrink-0 text-right text-[11px] font-bold text-amber-300">${percent}%</span>
                 `;
                 listEl.appendChild(row);
@@ -2384,6 +2401,90 @@
             }
         }
 
+        function downloadCanvasPng(canvas, filename) {
+            return new Promise((resolve, reject) => {
+                canvas.toBlob((blob) => {
+                    if (!blob || blob.size < 200) {
+                        reject(new Error('빈 이미지가 생성되었습니다.'));
+                        return;
+                    }
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = filename;
+                    document.body.appendChild(a);
+                    a.click();
+                    document.body.removeChild(a);
+                    setTimeout(() => URL.revokeObjectURL(url), 5000);
+                    resolve();
+                }, 'image/png');
+            });
+        }
+
+        // 스크롤/높이 제한 없이 내용 전체가 나오도록 화면 밖에서 펼친 복제본을 캡처
+        async function captureFullElement(srcEl, opts = {}) {
+            const rect = srcEl.getBoundingClientRect();
+            const width = Math.ceil(rect.width);
+            const clone = srcEl.cloneNode(true);
+
+            // 달력형 그리드는 칸 높이를 유지하되 내용이 많으면 늘어나도록
+            (opts.gridSelectors || []).forEach(sel => {
+                const orig = srcEl.querySelector(sel);
+                const cg = clone.querySelector(sel);
+                if (!orig || !cg) return;
+                const rows = (getComputedStyle(orig).gridTemplateRows || '').split(' ').filter(Boolean).length || 1;
+                const rowH = Math.max(64, Math.floor(orig.clientHeight / rows));
+                cg.style.gridTemplateRows = 'none';
+                cg.style.gridAutoRows = `minmax(${rowH}px, auto)`;
+                cg.style.height = 'auto';
+                cg.style.flex = 'none';
+            });
+            if (opts.autoRowsRoot) {
+                clone.style.gridTemplateRows = 'none';
+                clone.style.gridAutoRows = 'auto';
+            }
+
+            clone.classList.remove('hidden');
+            clone.style.width = `${width}px`;
+            clone.style.height = 'auto';
+            clone.style.maxHeight = 'none';
+            clone.style.overflow = 'visible';
+            clone.style.flex = 'none';
+            clone.querySelectorAll('.overflow-hidden, .overflow-y-auto, .overflow-auto').forEach(el => {
+                el.style.overflow = 'visible';
+                el.style.maxHeight = 'none';
+            });
+            if (opts.cellMinHeight) {
+                Array.from(clone.children).forEach(ch => { ch.style.minHeight = `${opts.cellMinHeight}px`; });
+            }
+            clone.querySelectorAll('[data-export-hide]').forEach(el => { el.style.display = 'none'; });
+            if (opts.labelSelector) {
+                const label = clone.querySelector(opts.labelSelector);
+                if (label) label.textContent = opts.labelText || '';
+            }
+            clone.removeAttribute('id');
+            clone.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+
+            const host = document.createElement('div');
+            host.style.cssText = `position:fixed;left:-20000px;top:0;width:${width}px;pointer-events:none;`;
+            host.appendChild(clone);
+            document.body.appendChild(host);
+            try {
+                await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+                const fullHeight = Math.max(clone.scrollHeight, clone.offsetHeight, 1);
+                const scale = Math.max(0.6, Math.min(1.5, 14000 / fullHeight, 14000 / width));
+                return await html2canvas(clone, {
+                    backgroundColor: '#0B1120',
+                    scale,
+                    useCORS: true,
+                    width,
+                    height: fullHeight
+                });
+            } finally {
+                host.remove();
+            }
+        }
+
         async function exportViewSectionAsImage(sectionId, filePrefix, toastLabel, labelText) {
             const el = document.getElementById(sectionId);
             if (!el) return;
@@ -2393,24 +2494,13 @@
             }
             try {
                 showToast(`${toastLabel} 이미지를 생성하고 있습니다...`, 'info');
-                const canvas = await html2canvas(el, {
-                    backgroundColor: '#0B1120',
-                    scale: 1.5,
-                    useCORS: true,
-                    onclone: (doc) => {
-                        const root = doc.getElementById(sectionId);
-                        if (!root) return;
-                        root.querySelectorAll('[data-export-hide]').forEach(b => { b.style.display = 'none'; });
-                        const label = root.querySelector('#monthly-export-label');
-                        if (label) label.textContent = labelText;
-                    }
+                const gridSel = sectionId === 'view-ledger' ? '#ledger-grid' : '#monthly-grid';
+                const canvas = await captureFullElement(el, {
+                    gridSelectors: [gridSel],
+                    labelSelector: '#monthly-export-label',
+                    labelText
                 });
-                const a = document.createElement('a');
-                a.href = canvas.toDataURL('image/png');
-                a.download = `${filePrefix}-${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                await downloadCanvasPng(canvas, `${filePrefix}-${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}.png`);
                 showToast(`${toastLabel} 이미지가 저장되었습니다!`, 'success');
             } catch (err) {
                 console.error('이미지 저장 오류:', err);
@@ -2427,30 +2517,9 @@
             }
             try {
                 showToast('목표 화면 이미지를 생성하고 있습니다...', 'info');
-                const canvas = await html2canvas(captureEl, {
-                    backgroundColor: '#0B1120',
-                    scale: 1.5,
-                    useCORS: true,
-                    onclone: (doc) => {
-                        const root = doc.getElementById('goals-capture-area');
-                        if (!root) return;
-                        root.style.height = 'auto';
-                        root.style.maxHeight = 'none';
-                        root.style.overflow = 'visible';
-                        root.querySelectorAll('.overflow-y-auto, .overflow-hidden').forEach(el => {
-                            el.style.overflow = 'visible';
-                            el.style.maxHeight = 'none';
-                        });
-                    }
-                });
-                const dataUrl = canvas.toDataURL('image/png');
-                const a = document.createElement('a');
+                const canvas = await captureFullElement(captureEl, { autoRowsRoot: true, cellMinHeight: 200 });
                 const filterSuffix = state.goalFilterCategory !== 'ALL' ? `-${state.goalFilterCategory}` : '';
-                a.href = dataUrl;
-                a.download = `goals-${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}${filterSuffix}.png`;
-                document.body.appendChild(a);
-                a.click();
-                document.body.removeChild(a);
+                await downloadCanvasPng(canvas, `goals-${state.currentYear}-${String(state.currentMonth + 1).padStart(2, '0')}${filterSuffix}.png`);
                 showToast('목표 탭 이미지(PNG)가 저장되었습니다!', 'success');
             } catch (err) {
                 console.error('목표 이미지 저장 오류:', err);
