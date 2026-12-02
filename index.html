@@ -61,6 +61,33 @@
             from { opacity: 0; transform: translateY(3px); }
             to { opacity: 1; transform: translateY(0); }
         }
+    
+        /* 배경색 없는 체크박스 (흰 기본 체크박스 대신 주변 배경과 어울리게) */
+        input[type="checkbox"].app-check {
+            -webkit-appearance: none;
+            appearance: none;
+            background: transparent;
+            border: 1.5px solid #64748b;
+            border-radius: 4px;
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+            transition: border-color 0.15s ease;
+        }
+        input[type="checkbox"].app-check:hover,
+        input[type="checkbox"].app-check:checked { border-color: currentColor; }
+        input[type="checkbox"].app-check:checked::after {
+            content: "";
+            position: absolute;
+            left: 28%;
+            top: 6%;
+            width: 30%;
+            height: 58%;
+            border: solid currentColor;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+        input[type="checkbox"].app-check:focus { outline: none; }
     </style>
 </head>
 <body class="h-[100dvh] flex flex-col overflow-hidden bg-darkbg text-slate-100 select-none">
@@ -429,8 +456,8 @@
                         </div>
                         <textarea id="daily-oneline-input" rows="2" placeholder="오늘의 한줄일기를 입력하세요..."
                             class="flex-1 min-h-[48px] w-full px-2.5 py-1.5 text-xs bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-500 resize-none"></textarea>
-                        <button type="submit" class="shrink-0 w-full py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition active:scale-95 flex items-center justify-center gap-1">
-                            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                        <button type="submit" class="shrink-0 self-end px-2.5 py-0.5 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold rounded-lg transition active:scale-95 flex items-center justify-center gap-1">
+                            <i data-lucide="check" class="w-3 h-3"></i>
                             <span>저장</span>
                         </button>
                     </form>
@@ -1348,6 +1375,35 @@
             renderGoalsView();
         }
 
+        function editGoalItemCategory(id, newCat) {
+            const target = state.goals.find(g => g.id === id);
+            if (!target) return;
+            target.category = String(newCat || '').trim();
+            if (state.goalFilterCategory !== 'ALL') {
+                const exists = state.goals.some(g => (g.category || '미분류') === state.goalFilterCategory);
+                if (!exists) state.goalFilterCategory = 'ALL';
+            }
+            saveData();
+            renderGoalsView();
+        }
+
+        function reorderGoalsInVisibleList(orderedIds, fromIndex, toIndex) {
+            if (fromIndex < 0 || toIndex < 0 || fromIndex >= orderedIds.length || toIndex >= orderedIds.length || fromIndex === toIndex) return;
+            const ids = orderedIds.slice();
+            const [moved] = ids.splice(fromIndex, 1);
+            ids.splice(toIndex, 0, moved);
+            const idSet = new Set(ids);
+            const byId = new Map(state.goals.map(g => [g.id, g]));
+            const next = state.goals.slice();
+            let k = 0;
+            state.goals.forEach((g, i) => {
+                if (idSet.has(g.id)) next[i] = byId.get(ids[k++]);
+            });
+            state.goals = next;
+            saveData();
+            renderGoalsView();
+        }
+
         function deleteGoalItem(id) {
             state.goals = state.goals.filter(g => g.id !== id);
             saveData();
@@ -1540,16 +1596,8 @@
             const totalDaysInMonth = new Date(year, month + 1, 0).getDate();
             const todayDate = DateUtils.parseDateStr(state.todayStr || DateUtils.toDateStr(nowKST()));
 
-            let elapsedDays = 0;
-            if (year < todayDate.getFullYear() || (year === todayDate.getFullYear() && month < todayDate.getMonth())) {
-                elapsedDays = totalDaysInMonth;
-            } else if (year === todayDate.getFullYear() && month === todayDate.getMonth()) {
-                elapsedDays = Math.min(todayDate.getDate(), totalDaysInMonth);
-            }
-            const denom = Math.max(elapsedDays, 1);
-
             if (monthLabel) {
-                monthLabel.textContent = `${year}년 ${month + 1}월 · ${elapsedDays}/${totalDaysInMonth}일 경과`;
+                monthLabel.textContent = `${year}년 ${month + 1}월 · ${totalDaysInMonth}일 기준`;
             }
 
             listEl.innerHTML = '';
@@ -1560,13 +1608,13 @@
 
             state.routines.forEach(r => {
                 let doneCount = 0;
-                for (let d = 1; d <= elapsedDays; d++) {
+                for (let d = 1; d <= totalDaysInMonth; d++) {
                     const ds = DateUtils.toDateStr(new Date(year, month, d));
                     if (state.routineChecks[ds] && state.routineChecks[ds][r.id]) {
                         doneCount++;
                     }
                 }
-                const pct = elapsedDays === 0 ? 0 : Math.min(100, Math.round((doneCount / denom) * 100));
+                const pct = Math.min(100, Math.round((doneCount / totalDaysInMonth) * 100));
 
                 const row = document.createElement('div');
                 row.className = 'flex items-center gap-2 px-2 py-1.5 rounded-lg border border-slate-700/80 whitespace-nowrap';
@@ -1575,8 +1623,8 @@
                     <div class="w-16 sm:w-20 h-1.5 bg-slate-800 rounded-full overflow-hidden shrink-0">
                         <div class="h-full bg-amber-400 transition-all duration-300" style="width: ${pct}%"></div>
                     </div>
-                    <span class="text-[11px] font-bold text-amber-300 min-w-[32px] text-right shrink-0">${pct}%</span>
-                    <span class="text-[10px] font-semibold text-slate-400 min-w-[34px] text-right shrink-0">${doneCount}/${elapsedDays}</span>
+                    <span class="text-[11px] font-bold text-amber-300 min-w-[34px] text-right shrink-0">${doneCount}/${totalDaysInMonth}</span>
+                    <span class="text-[10px] font-semibold text-slate-400 min-w-[30px] text-right shrink-0">${pct}%</span>
                 `;
                 listEl.appendChild(row);
             });
@@ -1763,9 +1811,105 @@
             });
         }
 
+        // 목표 항목 길게 눌러 위아래 순서 변경
+        const goalReorder = { timer: null, isDragging: false, container: null, draggedEl: null, fromIndex: -1, toIndex: -1, justDragged: false };
+
+        function clearGoalReorderTimer() {
+            if (goalReorder.timer) {
+                clearTimeout(goalReorder.timer);
+                goalReorder.timer = null;
+            }
+        }
+
+        function handleGoalReorderMove(clientY) {
+            if (!goalReorder.isDragging || !goalReorder.container) return;
+            const items = Array.from(goalReorder.container.querySelectorAll('[data-goal-id]'));
+            if (items.length === 0) return;
+            let target = goalReorder.toIndex;
+            items.forEach((el, idx) => {
+                el.classList.remove('border-t-2', 'border-b-2', 'border-violet-400');
+                const rect = el.getBoundingClientRect();
+                if (clientY >= rect.top && clientY <= rect.bottom) {
+                    target = idx;
+                    el.classList.add(clientY < rect.top + rect.height / 2 ? 'border-t-2' : 'border-b-2', 'border-violet-400');
+                }
+            });
+            if (clientY < items[0].getBoundingClientRect().top) target = 0;
+            if (clientY > items[items.length - 1].getBoundingClientRect().bottom) target = items.length - 1;
+            goalReorder.toIndex = target;
+        }
+
+        function finishGoalReorder() {
+            clearGoalReorderTimer();
+            if (!goalReorder.isDragging) return;
+            const { container, draggedEl, fromIndex, toIndex } = goalReorder;
+            const ids = container ? Array.from(container.querySelectorAll('[data-goal-id]')).map(el => el.dataset.goalId) : [];
+            if (draggedEl) draggedEl.classList.remove('opacity-60', 'bg-slate-800', 'ring-1', 'ring-violet-400');
+            if (container) {
+                container.querySelectorAll('[data-goal-id]').forEach(el => el.classList.remove('border-t-2', 'border-b-2', 'border-violet-400'));
+            }
+            goalReorder.isDragging = false;
+            goalReorder.container = null;
+            goalReorder.draggedEl = null;
+            goalReorder.justDragged = true;
+            setTimeout(() => { goalReorder.justDragged = false; }, 350);
+            reorderGoalsInVisibleList(ids, fromIndex, toIndex);
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (goalReorder.isDragging) {
+                e.preventDefault();
+                handleGoalReorderMove(e.clientY);
+            }
+        }, { passive: false });
+        window.addEventListener('pointerup', finishGoalReorder);
+        window.addEventListener('pointercancel', finishGoalReorder);
+        // 터치 기기에서 길게 누른 뒤 드래그할 때 화면이 스크롤되지 않도록
+        window.addEventListener('touchmove', (e) => {
+            if (goalReorder.isDragging || (typeof reorderState !== 'undefined' && reorderState.isDragging)) e.preventDefault();
+        }, { passive: false });
+
         function createGoalItemElement(goal, badgeColorCls) {
             const wrapper = document.createElement('div');
-            wrapper.className = 'group flex items-start justify-between gap-1.5 py-1 px-1.5 rounded-lg hover:bg-slate-800/80 transition';
+            wrapper.className = 'group flex items-start justify-between gap-1.5 py-1 px-1.5 rounded-lg hover:bg-slate-800/80 transition select-none';
+            wrapper.dataset.goalId = goal.id;
+
+            wrapper.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                if (e.target.closest('input') || e.target.closest('button')) return;
+                clearGoalReorderTimer();
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const cleanup = () => {
+                    clearGoalReorderTimer();
+                    window.removeEventListener('pointermove', onMoveBeforeHold);
+                    window.removeEventListener('pointerup', cleanup);
+                    window.removeEventListener('pointercancel', cleanup);
+                };
+                const onMoveBeforeHold = (mv) => {
+                    if (!goalReorder.isDragging && (Math.abs(mv.clientY - startY) > 8 || Math.abs(mv.clientX - startX) > 8)) cleanup();
+                };
+                goalReorder.timer = setTimeout(() => {
+                    const container = wrapper.parentElement;
+                    if (!container) return;
+                    const siblings = Array.from(container.querySelectorAll('[data-goal-id]'));
+                    const idx = siblings.indexOf(wrapper);
+                    if (idx === -1) return;
+                    goalReorder.isDragging = true;
+                    goalReorder.container = container;
+                    goalReorder.draggedEl = wrapper;
+                    goalReorder.fromIndex = idx;
+                    goalReorder.toIndex = idx;
+                    wrapper.classList.add('opacity-60', 'bg-slate-800', 'ring-1', 'ring-violet-400');
+                    if (navigator.vibrate) navigator.vibrate(25);
+                }, 400);
+                window.addEventListener('pointermove', onMoveBeforeHold);
+                window.addEventListener('pointerup', cleanup);
+                window.addEventListener('pointercancel', cleanup);
+            });
+            wrapper.addEventListener('contextmenu', (e) => {
+                if (goalReorder.isDragging || goalReorder.timer) e.preventDefault();
+            });
 
             const left = document.createElement('div');
             left.className = 'flex items-start gap-1.5 flex-1 min-w-0';
@@ -1773,24 +1917,51 @@
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.checked = goal.completed;
-            checkbox.className = 'mt-0.5 w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 text-indigo-500 focus:ring-0 cursor-pointer shrink-0 accent-indigo-500';
+            checkbox.className = 'app-check mt-0.5 w-3.5 h-3.5 text-indigo-500 shrink-0';
             checkbox.addEventListener('change', () => toggleGoalItem(goal.id));
 
             const catBadge = document.createElement('span');
-            catBadge.className = `mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold shrink-0 border ${
+            catBadge.className = `mt-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold shrink-0 border cursor-pointer ${
                 goal.category ? badgeColorCls : 'bg-slate-800 text-slate-400 border-slate-700'
             }`;
             catBadge.textContent = goal.category || '미분류';
+            catBadge.title = '눌러서 분류 수정';
+            catBadge.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                if (goalReorder.justDragged || goalReorder.isDragging) return;
+                const catInput = document.createElement('input');
+                catInput.type = 'text';
+                catInput.value = goal.category || '';
+                catInput.setAttribute('list', 'goal-category-suggestions');
+                catInput.placeholder = '분류';
+                catInput.className = 'w-16 px-1 py-0.5 text-[10px] bg-slate-950 text-violet-200 border border-violet-500 rounded focus:outline-none shrink-0';
+                let done = false;
+                const commitCat = () => {
+                    if (done) return;
+                    done = true;
+                    editGoalItemCategory(goal.id, catInput.value);
+                };
+                catInput.addEventListener('keydown', (ke) => {
+                    if (ke.isComposing || ke.keyCode === 229) return;
+                    if (ke.key === 'Enter') { ke.preventDefault(); commitCat(); }
+                    else if (ke.key === 'Escape') { done = true; renderGoalsView(); }
+                });
+                catInput.addEventListener('blur', commitCat);
+                left.replaceChild(catInput, catBadge);
+                catInput.focus();
+                catInput.select();
+            });
 
             const textSpan = document.createElement('span');
             textSpan.className = `text-xs break-words leading-snug flex-1 cursor-pointer select-none ${
                 goal.completed ? 'line-through text-slate-500' : 'text-slate-100 font-medium'
             }`;
             textSpan.textContent = goal.text;
-            textSpan.title = '눌러서 수정';
+            textSpan.title = '눌러서 수정 / 길게 누르기: 순서 변경';
 
             textSpan.addEventListener('click', (e) => {
                 e.stopPropagation();
+                if (goalReorder.justDragged || goalReorder.isDragging) return;
                 const editInput = document.createElement('input');
                 editInput.type = 'text';
                 editInput.value = goal.text;
@@ -1978,7 +2149,7 @@
                         const checkbox = document.createElement('input');
                         checkbox.type = 'checkbox';
                         checkbox.checked = isDone;
-                        checkbox.className = 'mt-0.5 w-3.5 h-3.5 rounded border-slate-600 bg-slate-800 text-amber-500 focus:ring-0 cursor-pointer shrink-0 accent-amber-500';
+                        checkbox.className = 'app-check mt-0.5 w-3.5 h-3.5 text-amber-500 shrink-0';
                         checkbox.addEventListener('change', () => toggleRoutineCheck(dateStr, r.id));
 
                         const textSpan = document.createElement('span');
@@ -2817,11 +2988,16 @@
                 const numColor = dayOfWeek === 0 ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-200');
                 const topBar = document.createElement('div');
                 topBar.className = 'shrink-0 flex items-center justify-between mb-0.5';
+                const dayEmoji = state.onelineEmojis[dateStr] || '';
                 topBar.innerHTML = `
-                    <span class="text-[11px] sm:text-xs font-bold leading-none ${
-                        isToday ? 'w-5 h-5 rounded-full bg-indigo-500 text-white inline-flex items-center justify-center' : numColor
-                    }">${d}</span>
-                    ${allItems.length > 0 ? `<span class="text-[9px] text-slate-500 font-semibold">${allItems.length}</span>` : ''}
+                    <div class="flex items-center gap-1 min-w-0 flex-1">
+                        <span class="shrink-0 text-[11px] sm:text-xs font-bold leading-none ${
+                            isToday ? 'w-5 h-5 rounded-full bg-indigo-500 text-white inline-flex items-center justify-center' : numColor
+                        }">${d}</span>
+                        ${dayEmoji ? `<span class="shrink-0 text-[11px] sm:text-xs leading-none">${escapeHTML(dayEmoji)}</span>` : ''}
+                        ${dayExpenseSum > 0 ? `<span class="min-w-0 truncate text-[9px] sm:text-[10px] font-bold leading-none text-amber-300">${formatWon(dayExpenseSum)}</span>` : ''}
+                    </div>
+                    ${allItems.length > 0 ? `<span class="shrink-0 pl-1 text-[9px] text-slate-500 font-semibold">${allItems.length}</span>` : ''}
                 `;
 
                 const previewBox = document.createElement('div');
@@ -2837,18 +3013,12 @@
                                 ? 'text-emerald-300 font-semibold'
                                 : 'text-slate-100'
                     }`;
-                    line.textContent = `${isEvent ? '• ' : ''}${item.text}`;
+                    line.textContent = `• ${item.text}`;
                     previewBox.appendChild(line);
                 });
 
                 cell.appendChild(topBar);
                 cell.appendChild(previewBox);
-                if (dayExpenseSum > 0) {
-                    const expBadge = document.createElement('div');
-                    expBadge.className = 'shrink-0 mt-0.5 px-1 py-0.2 rounded bg-amber-950/60 border border-amber-500/30 text-[9px] sm:text-[10px] font-bold text-amber-300 truncate text-right';
-                    expBadge.textContent = formatWon(dayExpenseSum);
-                    cell.appendChild(expBadge);
-                }
                 grid.appendChild(cell);
             }
 
@@ -3241,7 +3411,7 @@
             const wrapper = document.createElement('div');
             wrapper.dataset.reorderItem = 'true';
             wrapper.className = `group flex items-start justify-between gap-1 ${
-                compact ? 'py-0.5 px-1' : 'py-1.5 px-2'
+                compact ? 'py-0.5 px-1' : 'py-1 px-2'
             } rounded-lg hover:bg-slate-800/80 transition select-none`;
 
             wrapper.addEventListener('pointerdown', (e) => {
@@ -3284,9 +3454,9 @@
             const checkbox = document.createElement('input');
             checkbox.type = 'checkbox';
             checkbox.checked = item.completed;
-            checkbox.className = `mt-0.5 ${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} rounded border-slate-600 bg-slate-800 ${
-                isEvent ? 'text-emerald-500 accent-emerald-500' : 'text-indigo-500 accent-indigo-500'
-            } focus:ring-0 cursor-pointer shrink-0`;
+            checkbox.className = `app-check mt-0.5 ${compact ? 'w-3 h-3' : 'w-3.5 h-3.5'} ${
+                isEvent ? 'text-emerald-500' : 'text-indigo-500'
+            } shrink-0`;
             checkbox.addEventListener('change', () => toggleTodo(dateStr, item.id));
 
             const textSpan = document.createElement('span');
@@ -3899,7 +4069,13 @@
                 showToast('오늘 날짜로 이동했습니다.');
             };
             document.getElementById('btn-today').addEventListener('click', goTodayHandler);
-            document.getElementById('btn-logo-today').addEventListener('click', goTodayHandler);
+            document.getElementById('btn-logo-today').addEventListener('click', () => {
+                state.viewMode = 'daily';
+                syncTodayDate(true);
+                updateSelectorsFromState();
+                renderAll();
+                showToast('오늘 날짜의 데일리로 이동했습니다.');
+            });
 
             document.getElementById('btn-close-modal').addEventListener('click', closeDayModal);
             document.getElementById('day-modal').addEventListener('click', (e) => {
