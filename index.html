@@ -788,6 +788,132 @@
             return new Date(utc + (9 * 3600000));
         }
 
+        // ===== 대한민국 공휴일 =====
+        const KR_HOLIDAY_CACHE = {};
+        const KR_FIXED_HOLIDAYS = [
+            { md: '01-01', name: '신정', sub: false },
+            { md: '03-01', name: '삼일절', sub: true },
+            { md: '05-05', name: '어린이날', sub: true },
+            { md: '06-06', name: '현충일', sub: false },
+            { md: '08-15', name: '광복절', sub: true },
+            { md: '10-03', name: '개천절', sub: true },
+            { md: '10-09', name: '한글날', sub: true },
+            { md: '12-25', name: '성탄절', sub: true }
+        ];
+        const KR_SPECIAL_HOLIDAYS = {
+            '2023-05-29': '대체공휴일(부처님오신날)',
+            '2024-04-10': '국회의원 선거일',
+            '2024-10-01': '국군의 날(임시공휴일)',
+            '2025-01-27': '임시공휴일',
+            '2025-06-03': '대통령 선거일',
+            '2026-06-03': '전국동시지방선거일',
+            '2028-04-12': '국회의원 선거일'
+        };
+        // Intl(한국 음력)을 쓸 수 없을 때를 위한 대비용 음력 공휴일 양력 날짜 (설날, 부처님오신날, 추석 당일)
+        const KR_LUNAR_FALLBACK = {
+            2023: { seollal: '01-22', buddha: '05-27', chuseok: '09-29' },
+            2024: { seollal: '02-10', buddha: '05-15', chuseok: '09-17' },
+            2025: { seollal: '01-29', buddha: '05-05', chuseok: '10-06' },
+            2026: { seollal: '02-17', buddha: '05-24', chuseok: '09-25' },
+            2027: { seollal: '02-07', buddha: '05-13', chuseok: '09-15' },
+            2028: { seollal: '01-27', buddha: '05-02', chuseok: '10-03' },
+            2029: { seollal: '02-13', buddha: '05-20', chuseok: '09-22' },
+            2030: { seollal: '02-03', buddha: '05-09', chuseok: '09-12' }
+        };
+
+        function krPad(n) { return String(n).padStart(2, '0'); }
+        function krKey(y, m, d) { return `${y}-${krPad(m)}-${krPad(d)}`; }
+
+        function findLunarSolarDates(year) {
+            try {
+                const fmt = new Intl.DateTimeFormat('en-US-u-ca-dangi', { timeZone: 'Asia/Seoul', month: 'numeric', day: 'numeric' });
+                const out = {};
+                for (let m = 0; m < 12; m++) {
+                    const last = new Date(year, m + 1, 0).getDate();
+                    for (let d = 1; d <= last; d++) {
+                        const parts = fmt.formatToParts(new Date(Date.UTC(year, m, d, 3, 0, 0)));
+                        let lm = '', ld = '';
+                        parts.forEach(p => { if (p.type === 'month') lm = p.value; if (p.type === 'day') ld = p.value; });
+                        if (!/^\d+$/.test(lm) || !/^\d+$/.test(ld)) continue; // 윤달 제외
+                        const key = `${Number(lm)}-${Number(ld)}`;
+                        if (key === '1-1') out.seollal = `${krPad(m + 1)}-${krPad(d)}`;
+                        else if (key === '4-8') out.buddha = `${krPad(m + 1)}-${krPad(d)}`;
+                        else if (key === '8-15') out.chuseok = `${krPad(m + 1)}-${krPad(d)}`;
+                    }
+                }
+                if (out.seollal && out.buddha && out.chuseok) return out;
+            } catch (e) { /* Intl 음력 미지원 */ }
+            return KR_LUNAR_FALLBACK[year] || null;
+        }
+
+        function getKoreanHolidayMap(year) {
+            if (KR_HOLIDAY_CACHE[year]) return KR_HOLIDAY_CACHE[year];
+            const map = {};
+            const events = []; // { name, dates:[key], rule:'sunOnly'|'satSun'|null }
+            const addEvent = (name, dates, rule) => {
+                dates.forEach(k => { map[k] = map[k] ? `${map[k]}·${name}` : name; });
+                events.push({ name, dates, rule });
+            };
+            KR_FIXED_HOLIDAYS.forEach(h => addEvent(h.name, [`${year}-${h.md}`], h.sub ? 'satSun' : null));
+
+            const lunar = findLunarSolarDates(year);
+            if (lunar) {
+                const shift = (md, delta) => {
+                    const [mm, dd] = md.split('-').map(Number);
+                    const dt = new Date(year, mm - 1, dd + delta);
+                    return krKey(dt.getFullYear(), dt.getMonth() + 1, dt.getDate());
+                };
+                addEvent('설날', [shift(lunar.seollal, -1), shift(lunar.seollal, 0), shift(lunar.seollal, 1)], 'sunOnly');
+                addEvent('부처님오신날', [`${year}-${lunar.buddha}`], 'satSun');
+                addEvent('추석', [shift(lunar.chuseok, -1), shift(lunar.chuseok, 0), shift(lunar.chuseok, 1)], 'sunOnly');
+            }
+            Object.keys(KR_SPECIAL_HOLIDAYS).forEach(k => {
+                if (k.startsWith(`${year}-`) && !map[k]) map[k] = KR_SPECIAL_HOLIDAYS[k];
+            });
+
+            // 대체공휴일
+            const dowOf = (k) => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+            const countOverlap = (ev, idx) => ev.dates.filter(k => events.some((o, j) => j !== idx && o.dates.includes(k) && j < idx)).length;
+            const sorted = events.map((ev, i) => ({ ev, i })).sort((a, b) => a.ev.dates[0].localeCompare(b.ev.dates[0]));
+            sorted.forEach(({ ev }, idx) => {
+                if (!ev.rule) return;
+                const overlap = ev.dates.some(k => sorted.slice(0, idx).some(o => o.ev.dates.includes(k)));
+                let needs = false;
+                if (ev.rule === 'sunOnly') needs = ev.dates.some(k => dowOf(k) === 0) || overlap;
+                else needs = ev.dates.some(k => { const w = dowOf(k); return w === 0 || w === 6; }) || overlap;
+                if (!needs) return;
+                const last = ev.dates[ev.dates.length - 1];
+                const [y, m, d] = last.split('-').map(Number);
+                let cur = new Date(y, m - 1, d);
+                for (let n = 0; n < 10; n++) {
+                    cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 1);
+                    const k = krKey(cur.getFullYear(), cur.getMonth() + 1, cur.getDate());
+                    const w = cur.getDay();
+                    if (w !== 0 && w !== 6 && !map[k]) {
+                        map[k] = `대체공휴일(${ev.name})`;
+                        break;
+                    }
+                }
+            });
+            KR_HOLIDAY_CACHE[year] = map;
+            return map;
+        }
+
+        function getHolidayName(dateStr) {
+            if (!dateStr) return '';
+            const y = Number(String(dateStr).slice(0, 4));
+            if (!y) return '';
+            const map = getKoreanHolidayMap(y);
+            // 연말 대체공휴일이 다음 해로 넘어가는 경우 대비 (예: 12월 말 성탄절 대체)
+            let name = map[dateStr] || '';
+            if (!name && String(dateStr).slice(5) <= '01-10') {
+                const prev = getKoreanHolidayMap(y - 1);
+                name = prev[dateStr] || '';
+            }
+            return name;
+        }
+
+
         const DateUtils = {
             toDateStr(date) {
                 const y = date.getFullYear();
@@ -2081,7 +2207,7 @@
             const datePickerEl = document.getElementById('daily-date-picker');
 
             if (dateLabelEl) {
-                dateLabelEl.innerHTML = `${DateUtils.formatKoreanFull(dateStr)}${isToday ? ' <span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-indigo-500 text-white rounded-md align-middle">오늘</span>' : ''}`;
+                dateLabelEl.innerHTML = `${DateUtils.formatKoreanFull(dateStr)}${getHolidayName(dateStr) ? ` <span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-rose-500/15 text-rose-300 border border-rose-500/30 rounded-md align-middle">${escapeHTML(getHolidayName(dateStr))}</span>` : ''}${isToday ? ' <span class="ml-1.5 px-1.5 py-0.5 text-[10px] font-bold bg-indigo-500 text-white rounded-md align-middle">오늘</span>' : ''}`;
             }
             if (datePickerEl && datePickerEl.value !== dateStr) {
                 datePickerEl.value = dateStr;
@@ -2275,13 +2401,15 @@
                     lucide.createIcons();
                 });
 
-                const dayColor = dayOfWeek === 0 ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-400');
-                const dateNumColor = isToday ? 'text-indigo-300' : 'text-slate-100';
+                const holidayName = getHolidayName(dateStr);
+                const dayColor = (dayOfWeek === 0 || holidayName) ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-400');
+                const dateNumColor = isToday ? 'text-indigo-300' : (holidayName ? 'text-rose-300' : 'text-slate-100');
 
                 header.innerHTML = `
                     <div class="flex items-center gap-1 min-w-0">
                         <span class="text-[10px] sm:text-xs font-bold ${dayColor}">${DAY_NAMES[dayOfWeek]}</span>
                         <span class="text-xs sm:text-sm font-extrabold ${dateNumColor} truncate">${dateObj.getMonth() + 1}/${dateObj.getDate()}</span>
+                        ${holidayName ? `<span class="text-[9px] sm:text-[10px] font-bold text-rose-300 truncate" title="${escapeHTML(holidayName)}">${escapeHTML(holidayName)}</span>` : ''}
                     </div>
                     ${isToday
                         ? '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-indigo-500 text-white rounded-md shrink-0">오늘</span>'
@@ -2743,14 +2871,15 @@
                 const dayFilteredTotal = items.reduce((s, e) => s + e.amount, 0);
                 filteredSum += dayFilteredTotal;
                 const dow = dateObj.getDay();
-                const dowColor = dow === 0 ? 'text-rose-400' : (dow === 6 ? 'text-sky-400' : 'text-slate-300');
+                const dowHoliday = getHolidayName(dateStr);
+                const dowColor = (dow === 0 || dowHoliday) ? 'text-rose-400' : (dow === 6 ? 'text-sky-400' : 'text-slate-300');
 
                 const section = document.createElement('div');
                 section.className = 'space-y-1';
                 const head = document.createElement('div');
                 head.className = 'flex items-center justify-between px-0.5 text-[11px] font-bold cursor-pointer hover:opacity-80';
                 head.title = '클릭: 이 날짜 지출 입력/수정';
-                head.innerHTML = `<span class="${dowColor}">${month + 1}월 ${d}일 (${DAY_NAMES[dow]})</span><span class="text-amber-300">${formatWon(dayFilteredTotal)}</span>`;
+                head.innerHTML = `<span class="${dowColor}">${month + 1}월 ${d}일 (${DAY_NAMES[dow]})${dowHoliday ? ` ${escapeHTML(dowHoliday)}` : ''}</span><span class="text-amber-300">${formatWon(dayFilteredTotal)}</span>`;
                 head.addEventListener('click', () => openExpenseModal(dateStr));
                 section.appendChild(head);
 
@@ -2907,7 +3036,9 @@
                 }`;
                 cell.addEventListener('click', () => openExpenseModal(dateStr));
 
-                const numColor = dayOfWeek === 0 ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-200');
+                const ledgerHoliday = getHolidayName(dateStr);
+                const numColor = (dayOfWeek === 0 || ledgerHoliday) ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-200');
+                if (ledgerHoliday) cell.title = ledgerHoliday;
                 const topBar = document.createElement('div');
                 topBar.className = 'shrink-0 flex items-center justify-between gap-1 mb-0.5';
                 topBar.innerHTML = `
@@ -2985,7 +3116,9 @@
                 }`;
                 cell.addEventListener('click', () => openDayModal(dateStr));
 
-                const numColor = dayOfWeek === 0 ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-200');
+                const monthlyHoliday = getHolidayName(dateStr);
+                const numColor = (dayOfWeek === 0 || monthlyHoliday) ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-200');
+                if (monthlyHoliday) cell.title = monthlyHoliday;
                 const topBar = document.createElement('div');
                 topBar.className = 'shrink-0 flex items-center justify-between mb-0.5';
                 const dayEmoji = state.onelineEmojis[dateStr] || '';
@@ -2999,6 +3132,13 @@
                     </div>
                     ${allItems.length > 0 ? `<span class="shrink-0 pl-1 text-[9px] text-slate-500 font-semibold">${allItems.length}</span>` : ''}
                 `;
+
+                const holidayLine = monthlyHoliday ? (() => {
+                    const hl = document.createElement('div');
+                    hl.className = 'shrink-0 text-[9px] sm:text-[10px] leading-tight font-bold text-rose-300 truncate mb-0.5';
+                    hl.textContent = monthlyHoliday;
+                    return hl;
+                })() : null;
 
                 const previewBox = document.createElement('div');
                 previewBox.className = 'flex-1 min-h-0 overflow-y-auto space-y-0.5 pr-0.5';
@@ -3018,6 +3158,7 @@
                 });
 
                 cell.appendChild(topBar);
+                if (holidayLine) cell.appendChild(holidayLine);
                 cell.appendChild(previewBox);
                 grid.appendChild(cell);
             }
@@ -3132,14 +3273,15 @@
                             : 'bg-slate-900/70 border-slate-800/80 hover:border-slate-700'
                 }`;
 
-                const dayColor = dayOfWeek === 0 ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-400');
-                const dateColor = isToday ? 'text-indigo-300' : 'text-slate-100';
+                const onelineHoliday = getHolidayName(dateStr);
+                const dayColor = (dayOfWeek === 0 || onelineHoliday) ? 'text-rose-400' : (dayOfWeek === 6 ? 'text-sky-400' : 'text-slate-400');
+                const dateColor = isToday ? 'text-indigo-300' : (onelineHoliday ? 'text-rose-300' : 'text-slate-100');
 
                 const leftInfo = document.createElement('div');
                 leftInfo.className = 'flex items-center gap-1 shrink-0 min-w-[66px] sm:min-w-[78px]';
                 leftInfo.innerHTML = `
                     <span class="text-xs font-extrabold ${dateColor}">${month + 1}/${d}</span>
-                    <span class="text-[10px] font-bold ${dayColor}">(${DAY_NAMES[dayOfWeek]})</span>
+                    <span class="text-[10px] font-bold ${dayColor}" ${onelineHoliday ? `title="${escapeHTML(onelineHoliday)}"` : ''}>(${DAY_NAMES[dayOfWeek]})</span>
                 `;
 
                 const emojiTriggerWrap = document.createElement('div');
@@ -3836,6 +3978,7 @@
                     const textInput = form.querySelector('input[name="text"]');
                     if (textInput && textInput.value.trim()) {
                         addGoalItem(scope, textInput.value, catInput ? catInput.value : '');
+                        if (catInput) catInput.value = '';
                         textInput.value = '';
                         textInput.focus();
                     }
@@ -3879,6 +4022,7 @@
                 const textInput = document.getElementById('expense-text-input');
                 const amountInput = document.getElementById('expense-amount-input');
                 if (state.activeExpenseDateStr && addExpense(state.activeExpenseDateStr, textInput.value, amountInput.value, catInput ? catInput.value : '')) {
+                    if (catInput) catInput.value = '';
                     textInput.value = '';
                     amountInput.value = '';
                     renderExpenseModal();
@@ -3980,6 +4124,7 @@
                 const amountInput = document.getElementById('daily-expense-amount');
                 const targetDate = state.selectedDateStr || state.todayStr;
                 if (targetDate && addExpense(targetDate, textInput.value, amountInput.value, catInput ? catInput.value : '')) {
+                    if (catInput) catInput.value = '';
                     textInput.value = '';
                     amountInput.value = '';
                     textInput.focus();
