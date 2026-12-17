@@ -603,6 +603,7 @@
                             class="shrink-0 px-2 py-1.5 text-xs font-semibold bg-slate-800 text-indigo-200 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400 cursor-pointer">
                             <option value="필기">필기</option>
                             <option value="실기">실기</option>
+                            <option value="미분류">미분류</option>
                         </select>
                         <input type="text" id="exam-date-input" placeholder="날짜 (예: 2026.05.10 / 5월 둘째 주)" autocomplete="off"
                             class="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400">
@@ -611,10 +612,10 @@
                             <span>추가</span>
                         </button>
                     </form>
-                    <div class="shrink-0 hidden lg:grid grid-cols-[minmax(0,2fr)_56px_minmax(0,1.5fr)_28px] gap-2 px-4 py-1 text-[11px] font-bold text-slate-500 border-b border-slate-800/70">
-                        <span>시험명</span><span class="text-center">구분</span><span>날짜</span><span></span>
+                    <div class="shrink-0 hidden lg:grid grid-cols-[20px_minmax(0,2fr)_56px_minmax(0,1.5fr)_28px] gap-2 px-4 py-1 text-[11px] font-bold text-slate-500 border-b border-slate-800/70">
+                        <span></span><span>시험명</span><span class="text-center">구분</span><span>날짜</span><span></span>
                     </div>
-                    <div id="exam-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>
+                    <div id="exam-list" class="flex-1 min-h-0 overflow-y-auto p-2 flex flex-col gap-0.5"></div>
                 </div>
 
                 <!-- 메모 -->
@@ -634,7 +635,7 @@
                             <span>추가</span>
                         </button>
                     </form>
-                    <div id="memo-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>
+                    <div id="memo-list" class="flex-1 min-h-0 overflow-y-auto p-2 flex flex-col gap-0.5"></div>
                 </div>
             </div>
         </section>
@@ -1217,7 +1218,8 @@
                 .map((e, idx) => ({
                     id: String(e.id || `exam-${idx}-${Math.random().toString(36).slice(2, 6)}`),
                     name: String(e.name).trim(),
-                    type: e.type === '실기' ? '실기' : '필기',
+                    type: ['필기', '실기', '미분류'].includes(e.type) ? e.type : '필기',
+                    important: !!e.important,
                     date: String(e.date || '').trim()
                 }));
         }
@@ -2101,7 +2103,8 @@
             state.exams.push({
                 id: `exam-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
                 name: n,
-                type: type === '실기' ? '실기' : '필기',
+                type: ['필기', '실기', '미분류'].includes(type) ? type : '필기',
+                important: false,
                 date: String(date || '').trim()
             });
             saveData();
@@ -2114,7 +2117,8 @@
             if (!target) return;
             if (typeof patch.name === 'string' && patch.name.trim()) target.name = patch.name.trim();
             if (typeof patch.date === 'string') target.date = patch.date.trim();
-            if (patch.type === '필기' || patch.type === '실기') target.type = patch.type;
+            if (['필기', '실기', '미분류'].includes(patch.type)) target.type = patch.type;
+            if (typeof patch.important === 'boolean') target.important = patch.important;
             saveData();
             renderAll();
         }
@@ -2148,6 +2152,118 @@
             input.select();
         }
 
+        // 시험정보/메모 항목 길게 눌러 순서 변경
+        const listReorder = { timer: null, isDragging: false, container: null, draggedEl: null, fromIndex: -1, toIndex: -1, kind: '', justDragged: false };
+
+        function clearListReorderTimer() {
+            if (listReorder.timer) {
+                clearTimeout(listReorder.timer);
+                listReorder.timer = null;
+            }
+        }
+
+        function handleListReorderMove(clientY) {
+            if (!listReorder.isDragging || !listReorder.container) return;
+            const items = Array.from(listReorder.container.querySelectorAll('[data-reorder-id]'));
+            if (items.length === 0) return;
+            let target = listReorder.toIndex;
+            items.forEach((el, idx) => {
+                el.classList.remove('border-t-2', 'border-b-2', 'border-indigo-400');
+                const rect = el.getBoundingClientRect();
+                if (clientY >= rect.top && clientY <= rect.bottom) {
+                    target = idx;
+                    el.classList.add(clientY < rect.top + rect.height / 2 ? 'border-t-2' : 'border-b-2', 'border-indigo-400');
+                }
+            });
+            if (clientY < items[0].getBoundingClientRect().top) target = 0;
+            if (clientY > items[items.length - 1].getBoundingClientRect().bottom) target = items.length - 1;
+            listReorder.toIndex = target;
+        }
+
+        function applyListOrder(kind, ids) {
+            const arr = kind === 'exam' ? state.exams : state.memos;
+            const byId = new Map(arr.map(x => [x.id, x]));
+            const next = ids.map(id => byId.get(id)).filter(Boolean);
+            arr.forEach(x => { if (!ids.includes(x.id)) next.push(x); });
+            if (kind === 'exam') state.exams = next; else state.memos = next;
+            saveData();
+            renderAll();
+        }
+
+        function finishListReorder() {
+            clearListReorderTimer();
+            if (!listReorder.isDragging) return;
+            const { container, draggedEl, fromIndex, toIndex, kind } = listReorder;
+            const ids = container ? Array.from(container.querySelectorAll('[data-reorder-id]')).map(el => el.dataset.reorderId) : [];
+            if (draggedEl) draggedEl.classList.remove('opacity-60', 'bg-slate-800', 'ring-1', 'ring-indigo-400');
+            if (container) container.querySelectorAll('[data-reorder-id]').forEach(el => el.classList.remove('border-t-2', 'border-b-2', 'border-indigo-400'));
+            listReorder.isDragging = false;
+            listReorder.container = null;
+            listReorder.draggedEl = null;
+            listReorder.justDragged = true;
+            setTimeout(() => { listReorder.justDragged = false; }, 350);
+            if (fromIndex >= 0 && toIndex >= 0 && fromIndex !== toIndex) {
+                const order = ids.slice();
+                const [moved] = order.splice(fromIndex, 1);
+                order.splice(toIndex, 0, moved);
+                applyListOrder(kind, order);
+            }
+        }
+
+        window.addEventListener('pointermove', (e) => {
+            if (listReorder.isDragging) {
+                e.preventDefault();
+                handleListReorderMove(e.clientY);
+            }
+        }, { passive: false });
+        window.addEventListener('pointerup', finishListReorder);
+        window.addEventListener('pointercancel', finishListReorder);
+        window.addEventListener('touchmove', (e) => {
+            if (listReorder.isDragging) e.preventDefault();
+        }, { passive: false });
+
+        function attachListReorder(rowEl, kind, id) {
+            rowEl.dataset.reorderId = id;
+            rowEl.classList.add('select-none');
+            rowEl.addEventListener('pointerdown', (e) => {
+                if (e.button !== undefined && e.button !== 0) return;
+                if (e.target.closest('input') || e.target.closest('button')) return;
+                clearListReorderTimer();
+                const startX = e.clientX;
+                const startY = e.clientY;
+                const cleanup = () => {
+                    clearListReorderTimer();
+                    window.removeEventListener('pointermove', onMoveBeforeHold);
+                    window.removeEventListener('pointerup', cleanup);
+                    window.removeEventListener('pointercancel', cleanup);
+                };
+                const onMoveBeforeHold = (mv) => {
+                    if (!listReorder.isDragging && (Math.abs(mv.clientY - startY) > 8 || Math.abs(mv.clientX - startX) > 8)) cleanup();
+                };
+                listReorder.timer = setTimeout(() => {
+                    const container = rowEl.parentElement;
+                    if (!container) return;
+                    const siblings = Array.from(container.querySelectorAll('[data-reorder-id]'));
+                    const idx = siblings.indexOf(rowEl);
+                    if (idx === -1) return;
+                    listReorder.isDragging = true;
+                    listReorder.container = container;
+                    listReorder.draggedEl = rowEl;
+                    listReorder.fromIndex = idx;
+                    listReorder.toIndex = idx;
+                    listReorder.kind = kind;
+                    rowEl.classList.add('opacity-60', 'bg-slate-800', 'ring-1', 'ring-indigo-400');
+                    if (navigator.vibrate) navigator.vibrate(25);
+                }, 400);
+                window.addEventListener('pointermove', onMoveBeforeHold);
+                window.addEventListener('pointerup', cleanup);
+                window.addEventListener('pointercancel', cleanup);
+            });
+            rowEl.addEventListener('contextmenu', (e) => {
+                if (listReorder.isDragging || listReorder.timer) e.preventDefault();
+            });
+        }
+
         function renderExamView() {
             const listEl = document.getElementById('exam-list');
             const countEl = document.getElementById('exam-count');
@@ -2158,32 +2274,48 @@
                 listEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-600 text-center py-10">등록된 시험이 없습니다. 위에서 시험명, 구분, 날짜를 입력해 추가하세요.</div>';
                 return;
             }
+            const typeCls = {
+                '필기': 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30',
+                '실기': 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+                '미분류': 'bg-slate-700/40 text-slate-300 border-slate-600/50'
+            };
+            const nextType = { '필기': '실기', '실기': '미분류', '미분류': '필기' };
             state.exams.forEach(exam => {
                 const row = document.createElement('div');
-                row.className = 'group grid grid-cols-[minmax(0,1fr)_auto_28px] lg:grid-cols-[minmax(0,2fr)_56px_minmax(0,1.5fr)_28px] items-center gap-x-2 gap-y-0.5 px-2 py-1.5 rounded-lg border border-slate-700/80';
+                row.className = 'group shrink-0 grid grid-cols-[20px_minmax(0,1fr)_auto_28px] lg:grid-cols-[20px_minmax(0,2fr)_56px_minmax(0,1.5fr)_28px] items-center gap-x-2 px-2 py-0.5 min-h-[30px] rounded-lg border border-slate-700/80 bg-slate-900/95 transition';
+
+                const starBtn = document.createElement('button');
+                starBtn.type = 'button';
+                starBtn.title = exam.important ? '중요 표시 해제' : '중요한 시험으로 표시';
+                starBtn.setAttribute('aria-pressed', exam.important ? 'true' : 'false');
+                starBtn.className = `text-base leading-none transition ${exam.important ? 'text-yellow-400' : 'text-slate-600 hover:text-yellow-300'}`;
+                starBtn.textContent = exam.important ? '★' : '☆';
+                starBtn.addEventListener('click', () => updateExam(exam.id, { important: !exam.important }));
 
                 const nameSpan = document.createElement('span');
-                nameSpan.className = 'min-w-0 truncate text-sm font-semibold text-slate-100 cursor-pointer';
+                nameSpan.className = 'min-w-0 truncate text-xs font-semibold text-slate-100 cursor-pointer';
                 nameSpan.textContent = exam.name;
-                nameSpan.title = '눌러서 시험명 수정';
-                nameSpan.addEventListener('click', () => startExamInlineEdit(nameSpan, exam.name, '시험명', v => updateExam(exam.id, { name: v })));
+                nameSpan.title = '눌러서 시험명 수정 / 길게 누르기: 순서 변경';
+                nameSpan.addEventListener('click', () => {
+                    if (listReorder.justDragged || listReorder.isDragging) return;
+                    startExamInlineEdit(nameSpan, exam.name, '시험명', v => updateExam(exam.id, { name: v }));
+                });
 
                 const typeBadge = document.createElement('button');
                 typeBadge.type = 'button';
-                typeBadge.title = '눌러서 필기/실기 전환';
-                typeBadge.className = `justify-self-center px-2 py-0.5 rounded text-[11px] font-bold border transition ${
-                    exam.type === '실기'
-                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
-                }`;
+                typeBadge.title = '눌러서 필기/실기/미분류 전환';
+                typeBadge.className = `justify-self-center px-2 py-0 rounded text-[11px] font-bold border transition ${typeCls[exam.type] || typeCls['미분류']}`;
                 typeBadge.textContent = exam.type;
-                typeBadge.addEventListener('click', () => updateExam(exam.id, { type: exam.type === '필기' ? '실기' : '필기' }));
+                typeBadge.addEventListener('click', () => updateExam(exam.id, { type: nextType[exam.type] || '필기' }));
 
                 const dateSpan = document.createElement('span');
-                dateSpan.className = `col-span-2 lg:col-span-1 order-last lg:order-none min-w-0 truncate text-xs cursor-pointer ${exam.date ? 'text-slate-300' : 'text-slate-600'}`;
+                dateSpan.className = `col-start-2 col-span-2 order-last lg:col-start-auto lg:col-span-1 lg:order-none min-w-0 truncate text-xs cursor-pointer ${exam.date ? 'text-slate-300' : 'text-slate-600'}`;
                 dateSpan.textContent = exam.date || '날짜 입력';
                 dateSpan.title = '눌러서 날짜 수정';
-                dateSpan.addEventListener('click', () => startExamInlineEdit(dateSpan, exam.date, '날짜', v => updateExam(exam.id, { date: v })));
+                dateSpan.addEventListener('click', () => {
+                    if (listReorder.justDragged || listReorder.isDragging) return;
+                    startExamInlineEdit(dateSpan, exam.date, '날짜', v => updateExam(exam.id, { date: v }));
+                });
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
@@ -2192,10 +2324,12 @@
                 delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
                 delBtn.addEventListener('click', () => deleteExam(exam.id));
 
+                row.appendChild(starBtn);
                 row.appendChild(nameSpan);
                 row.appendChild(typeBadge);
                 row.appendChild(dateSpan);
                 row.appendChild(delBtn);
+                attachListReorder(row, 'exam', exam.id);
                 listEl.appendChild(row);
             });
         }
@@ -2238,16 +2372,19 @@
             }
             state.memos.forEach(memo => {
                 const row = document.createElement('div');
-                row.className = 'group flex items-start gap-2 px-2 py-1.5 rounded-lg border border-slate-700/80';
+                row.className = 'group shrink-0 flex items-center gap-2 px-2 py-0.5 min-h-[30px] rounded-lg border border-slate-700/80 bg-slate-900/95 transition';
 
                 const dot = document.createElement('span');
-                dot.className = 'mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0';
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0';
 
                 const textSpan = document.createElement('span');
-                textSpan.className = 'flex-1 min-w-0 text-sm text-slate-100 break-words leading-snug cursor-pointer';
+                textSpan.className = 'flex-1 min-w-0 text-xs text-slate-100 break-words leading-snug cursor-pointer';
                 textSpan.textContent = memo.text;
-                textSpan.title = '눌러서 수정';
-                textSpan.addEventListener('click', () => startExamInlineEdit(textSpan, memo.text, '메모', v => updateMemo(memo.id, v)));
+                textSpan.title = '눌러서 수정 / 길게 누르기: 순서 변경';
+                textSpan.addEventListener('click', () => {
+                    if (listReorder.justDragged || listReorder.isDragging) return;
+                    startExamInlineEdit(textSpan, memo.text, '메모', v => updateMemo(memo.id, v));
+                });
 
                 const delBtn = document.createElement('button');
                 delBtn.type = 'button';
@@ -2259,6 +2396,7 @@
                 row.appendChild(dot);
                 row.appendChild(textSpan);
                 row.appendChild(delBtn);
+                attachListReorder(row, 'memo', memo.id);
                 listEl.appendChild(row);
             });
         }
