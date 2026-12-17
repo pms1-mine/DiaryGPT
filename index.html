@@ -7,7 +7,7 @@
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        tailwind.config = {
+        if (typeof tailwind !== 'undefined') tailwind.config = {
             darkMode: 'class',
             theme: {
                 extend: {
@@ -125,6 +125,12 @@
                         </button>
                         <button id="btn-view-oneline" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-150 text-slate-400 hover:text-slate-200">
                             한줄일기
+                        </button>
+                        <button id="btn-view-summary" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-150 text-slate-400 hover:text-slate-200">
+                            결산
+                        </button>
+                        <button id="btn-view-memo" class="px-2 sm:px-3 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-all duration-150 text-slate-400 hover:text-slate-200">
+                            메모
                         </button>
                     </div>
                 </div>
@@ -559,8 +565,77 @@
                         <span id="ledger-detail-count" class="text-[11px] font-semibold text-slate-400"></span>
                     </div>
                     <div id="ledger-category-filter" class="shrink-0 px-2 py-1.5 bg-slate-900/95 border-b border-slate-800/90 flex items-center gap-1 overflow-x-auto" aria-label="가계부 구분 필터"></div>
+                    <div id="ledger-pie-wrap" class="hidden shrink-0 px-3 py-2 border-b border-slate-800/90 bg-slate-900/95"></div>
                     <div id="ledger-detail-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-2"></div>
                 </aside>
+            </div>
+        </section>
+
+        <!-- 결산 뷰 컨테이너 -->
+        <section id="view-summary" class="hidden flex-1 min-h-0 h-full flex flex-col fade-in overflow-hidden">
+            <div id="summary-grid" class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-[minmax(190px,1.5fr)_repeat(6,minmax(0,1fr))] md:grid-rows-2 gap-2 overflow-y-auto md:overflow-hidden p-0.5">
+                <div id="summary-year-box" class="md:row-span-2 min-h-[320px] md:min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/95 border border-slate-800 overflow-hidden">
+                    <div class="shrink-0 px-3 py-2 bg-indigo-950/40 border-b border-slate-800 flex items-center gap-1.5">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4 text-indigo-300"></i>
+                        <h2 id="summary-year-title" class="text-sm font-extrabold text-slate-100">전체 결산</h2>
+                    </div>
+                    <div id="summary-year-body" class="flex-1 min-h-0 overflow-y-auto p-3 space-y-4"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 메모 뷰 컨테이너 (왼쪽: 시험정보 / 오른쪽: 메모) -->
+        <section id="view-memo" class="hidden flex-1 min-h-0 h-full flex flex-col fade-in overflow-hidden">
+            <div class="flex-1 min-h-0 grid grid-cols-1 md:grid-cols-2 gap-2 overflow-y-auto md:overflow-hidden p-0.5">
+                <!-- 시험정보 -->
+                <div class="min-h-[320px] md:min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/95 border border-slate-800 overflow-hidden">
+                    <div class="shrink-0 px-3 py-2 bg-indigo-950/40 border-b border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="graduation-cap" class="w-4 h-4 text-indigo-300"></i>
+                            <h2 class="text-sm font-extrabold text-slate-100">시험정보</h2>
+                        </div>
+                        <span id="exam-count" class="text-[11px] font-semibold text-slate-400"></span>
+                    </div>
+                    <form id="exam-form" class="shrink-0 p-2 border-b border-slate-800 flex flex-wrap gap-1.5 bg-slate-900">
+                        <input type="text" id="exam-name-input" placeholder="시험명" autocomplete="off"
+                            class="flex-1 min-w-[120px] px-2.5 py-1.5 text-xs bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400">
+                        <select id="exam-type-select" aria-label="필기 또는 실기"
+                            class="shrink-0 px-2 py-1.5 text-xs font-semibold bg-slate-800 text-indigo-200 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400 cursor-pointer">
+                            <option value="필기">필기</option>
+                            <option value="실기">실기</option>
+                        </select>
+                        <input type="text" id="exam-date-input" placeholder="날짜 (예: 2026.05.10 / 5월 둘째 주)" autocomplete="off"
+                            class="flex-1 min-w-[140px] px-2.5 py-1.5 text-xs bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400">
+                        <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition active:scale-95 flex items-center gap-1 shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>추가</span>
+                        </button>
+                    </form>
+                    <div class="shrink-0 hidden lg:grid grid-cols-[minmax(0,2fr)_56px_minmax(0,1.5fr)_28px] gap-2 px-4 py-1 text-[11px] font-bold text-slate-500 border-b border-slate-800/70">
+                        <span>시험명</span><span class="text-center">구분</span><span>날짜</span><span></span>
+                    </div>
+                    <div id="exam-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>
+                </div>
+
+                <!-- 메모 -->
+                <div class="min-h-[320px] md:min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/95 border border-slate-800 overflow-hidden">
+                    <div class="shrink-0 px-3 py-2 bg-indigo-950/40 border-b border-slate-800 flex items-center justify-between gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <i data-lucide="sticky-note" class="w-4 h-4 text-indigo-300"></i>
+                            <h2 class="text-sm font-extrabold text-slate-100">메모</h2>
+                        </div>
+                        <span id="memo-count" class="text-[11px] font-semibold text-slate-400"></span>
+                    </div>
+                    <form id="memo-form" class="shrink-0 p-2 border-b border-slate-800 flex gap-1.5 bg-slate-900">
+                        <input type="text" id="memo-input" placeholder="메모를 한 줄씩 입력하세요..." autocomplete="off"
+                            class="flex-1 min-w-0 px-2.5 py-1.5 text-xs bg-slate-800 text-slate-100 placeholder-slate-500 border border-slate-700 rounded-xl focus:outline-none focus:border-indigo-400">
+                        <button type="submit" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold rounded-xl transition active:scale-95 flex items-center gap-1 shrink-0">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            <span>추가</span>
+                        </button>
+                    </form>
+                    <div id="memo-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>
+                </div>
             </div>
         </section>
 
@@ -768,9 +843,28 @@
 
     <!-- 애플리케이션 핵심 로직 + Firebase 실시간 자동 동기화 모듈 -->
     <script type="module">
-        import { initializeApp, getApps } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        // Firebase(클라우드 동기화)를 불러오지 못해도 앱 전체는 정상 동작하도록 안전하게 불러옵니다.
+        let initializeApp, getApps, getAuth, signInAnonymously, getFirestore, doc, setDoc, onSnapshot;
+        try {
+            const [fbApp, fbAuth, fbStore] = await Promise.all([
+                import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
+                import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
+                import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
+            ]);
+            ({ initializeApp, getApps } = fbApp);
+            ({ getAuth, signInAnonymously } = fbAuth);
+            ({ getFirestore, doc, setDoc, onSnapshot } = fbStore);
+        } catch (e) {
+            console.warn('Firebase를 불러오지 못해 클라우드 동기화 없이 로컬 저장으로 동작합니다.', e);
+            initializeApp = () => ({});
+            getApps = () => [];
+            getAuth = () => ({});
+            signInAnonymously = async () => ({});
+            getFirestore = () => ({});
+            doc = () => ({});
+            setDoc = async () => { throw new Error('firebase unavailable'); };
+            onSnapshot = () => () => {};
+        }
 
         // =========================================================================
         // 1. 유틸리티 & 한국 표준시(KST) 기준 날짜 관리
@@ -962,6 +1056,8 @@
             routines: [],
             routineChecks: {},
             ddays: [],
+            exams: [],
+            memos: [],
             expenses: {},
             activeExpenseDateStr: null,
             goalFilterCategory: 'ALL',
@@ -1114,6 +1210,28 @@
                 }));
         }
 
+        function normalizeExams(raw) {
+            if (!Array.isArray(raw)) return [];
+            return raw
+                .filter(e => e && typeof e.name === 'string' && e.name.trim())
+                .map((e, idx) => ({
+                    id: String(e.id || `exam-${idx}-${Math.random().toString(36).slice(2, 6)}`),
+                    name: String(e.name).trim(),
+                    type: e.type === '실기' ? '실기' : '필기',
+                    date: String(e.date || '').trim()
+                }));
+        }
+
+        function normalizeMemos(raw) {
+            if (!Array.isArray(raw)) return [];
+            return raw
+                .filter(m => m && typeof m.text === 'string' && m.text.trim())
+                .map((m, idx) => ({
+                    id: String(m.id || `memo-${idx}-${Math.random().toString(36).slice(2, 6)}`),
+                    text: String(m.text).trim()
+                }));
+        }
+
         function normalizeExpenses(raw) {
             const out = {};
             if (!raw || typeof raw !== 'object') return out;
@@ -1138,6 +1256,8 @@
                     routines: state.routines,
                     routineChecks: state.routineChecks,
                     ddays: state.ddays,
+                    exams: state.exams,
+                    memos: state.memos,
                     expenses: state.expenses
                 }));
             } catch (e) { /* 무시 */ }
@@ -1155,6 +1275,8 @@
                     state.routines = normalizeRoutines(parsed.routines || []);
                     state.routineChecks = normalizeRoutineChecks(parsed.routineChecks || {});
                     state.ddays = normalizeDdays(parsed.ddays || []);
+                    state.exams = normalizeExams(parsed.exams || []);
+                    state.memos = normalizeMemos(parsed.memos || []);
                     state.expenses = normalizeExpenses(parsed.expenses || {});
                     state.updatedAt = parsed.updatedAt || 0;
                 }
@@ -1165,6 +1287,8 @@
                     if (isEmpty(state.routines) && ex.routines) state.routines = normalizeRoutines(ex.routines);
                     if (isEmpty(state.routineChecks) && ex.routineChecks) state.routineChecks = normalizeRoutineChecks(ex.routineChecks);
                     if (isEmpty(state.ddays) && ex.ddays) state.ddays = normalizeDdays(ex.ddays);
+                    if (isEmpty(state.exams) && ex.exams) state.exams = normalizeExams(ex.exams);
+                    if (isEmpty(state.memos) && ex.memos) state.memos = normalizeMemos(ex.memos);
                     if (isEmpty(state.expenses) && ex.expenses) state.expenses = normalizeExpenses(ex.expenses);
                 }
                 state.viewMode = 'daily';
@@ -1187,6 +1311,8 @@
                     routines: state.routines,
                     routineChecks: state.routineChecks,
                     ddays: state.ddays,
+                    exams: state.exams,
+                    memos: state.memos,
                     expenses: state.expenses,
                     updatedAt: state.updatedAt
                 }));
@@ -1208,6 +1334,8 @@
                             routinesJson: JSON.stringify(state.routines),
                             routineChecksJson: JSON.stringify(state.routineChecks),
                             ddaysJson: JSON.stringify(state.ddays),
+                            examsJson: JSON.stringify(state.exams),
+                            memosJson: JSON.stringify(state.memos),
                             expensesJson: JSON.stringify(state.expenses),
                             updatedAt: state.updatedAt
                         }, { merge: true });
@@ -1329,6 +1457,8 @@
                     const remoteRoutines = data.routinesJson ? normalizeRoutines(JSON.parse(data.routinesJson)) : [];
                     const remoteRoutineChecks = data.routineChecksJson ? normalizeRoutineChecks(JSON.parse(data.routineChecksJson)) : {};
                     const remoteDdays = data.ddaysJson ? normalizeDdays(JSON.parse(data.ddaysJson)) : [];
+                    const remoteExams = data.examsJson ? normalizeExams(JSON.parse(data.examsJson)) : null;
+                    const remoteMemos = data.memosJson ? normalizeMemos(JSON.parse(data.memosJson)) : null;
                     const remoteExpenses = data.expensesJson ? normalizeExpenses(JSON.parse(data.expensesJson)) : {};
 
                     const hasLocalData = Object.keys(state.todos).length > 0 || Object.keys(state.onelineEntries).length > 0 || Object.keys(state.onelineEmojis).length > 0 || state.goals.length > 0 || state.routines.length > 0 || Object.keys(state.routineChecks).length > 0 || state.ddays.length > 0 || Object.keys(state.expenses).length > 0;
@@ -1348,6 +1478,9 @@
                         state.routines = remoteRoutines;
                         state.routineChecks = remoteRoutineChecks;
                         state.ddays = remoteDdays;
+                        // 시험 일정은 클라우드에 없거나 비어 있으면 내 기존 데이터를 유지
+                        if (remoteExams && (remoteExams.length > 0 || state.exams.length === 0)) state.exams = remoteExams;
+                        if (remoteMemos && (remoteMemos.length > 0 || state.memos.length === 0)) state.memos = remoteMemos;
                         state.expenses = remoteExpenses;
                         state.updatedAt = remoteUpdatedAt;
                         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1359,6 +1492,8 @@
                             routines: state.routines,
                             routineChecks: state.routineChecks,
                             ddays: state.ddays,
+                            exams: state.exams,
+                            memos: state.memos,
                             expenses: state.expenses,
                             updatedAt: state.updatedAt
                         }));
@@ -1819,6 +1954,315 @@
             document.getElementById('select-month').value = state.currentMonth;
         }
 
+        // -------------------------------------------------------------------------
+        // 결산 뷰
+        // -------------------------------------------------------------------------
+        const SUMMARY_EMOJI_COLORS = { '❤️': 'bg-rose-500', '☀️': 'bg-amber-400', '☁️': 'bg-slate-400', '🌧️': 'bg-sky-500' };
+
+        function computeSummaryStats(year, monthIndexes) {
+            const stats = { days: 0, emoji: {}, routineDone: {}, routineAvg: null, expense: 0 };
+            ONELINE_EMOJIS.forEach(em => { stats.emoji[em] = 0; });
+            state.routines.forEach(r => { stats.routineDone[r.id] = 0; });
+            monthIndexes.forEach(m => {
+                const totalDays = new Date(year, m + 1, 0).getDate();
+                stats.days += totalDays;
+                for (let d = 1; d <= totalDays; d++) {
+                    const ds = DateUtils.toDateStr(new Date(year, m, d));
+                    const em = state.onelineEmojis[ds];
+                    if (em && Object.prototype.hasOwnProperty.call(stats.emoji, em)) stats.emoji[em]++;
+                    const checks = state.routineChecks[ds];
+                    if (checks) state.routines.forEach(r => { if (checks[r.id]) stats.routineDone[r.id]++; });
+                    (state.expenses[ds] || []).forEach(e => { stats.expense += Number(e.amount) || 0; });
+                }
+            });
+            if (state.routines.length > 0 && stats.days > 0) {
+                const doneSum = state.routines.reduce((sum, r) => sum + stats.routineDone[r.id], 0);
+                stats.routineAvg = Math.round((doneSum / (state.routines.length * stats.days)) * 100);
+            }
+            return stats;
+        }
+
+        function summaryEmojiChips(stats, big) {
+            return ONELINE_EMOJIS.map(em => {
+                const c = stats.emoji[em];
+                return `<span class="inline-flex items-center gap-0.5 ${big ? 'text-sm' : 'text-[11px]'} ${c > 0 ? 'text-slate-100' : 'text-slate-600'}"><span>${em}</span><b class="font-bold">${c}</b></span>`;
+            }).join('');
+        }
+
+        function renderSummaryView() {
+            const year = state.currentYear;
+            const grid = document.getElementById('summary-grid');
+            const yearTitle = document.getElementById('summary-year-title');
+            const yearBody = document.getElementById('summary-year-body');
+            if (!grid || !yearBody) return;
+            if (yearTitle) yearTitle.textContent = `${year}년 전체 결산`;
+
+            // 전체(연간) 결산
+            const allMonths = Array.from({ length: 12 }, (_, i) => i);
+            const ys = computeSummaryStats(year, allMonths);
+            const emojiTotal = ONELINE_EMOJIS.reduce((sum, em) => sum + ys.emoji[em], 0);
+            const emojiRows = ONELINE_EMOJIS.map(em => {
+                const c = ys.emoji[em];
+                const pct = emojiTotal > 0 ? Math.round((c / emojiTotal) * 100) : 0;
+                return `<div class="flex items-center gap-2">
+                    <span class="w-6 text-center text-base shrink-0">${em}</span>
+                    <div class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full ${SUMMARY_EMOJI_COLORS[em] || 'bg-indigo-400'}" style="width:${pct}%"></div></div>
+                    <span class="w-14 text-right text-[11px] font-bold text-slate-200 shrink-0">${c}일 <span class="text-slate-500 font-semibold">${pct}%</span></span>
+                </div>`;
+            }).join('');
+
+            const routineRows = state.routines.length === 0
+                ? '<p class="text-[11px] text-slate-600">등록된 루틴이 없습니다.</p>'
+                : state.routines.map(r => {
+                    const pct = ys.days > 0 ? Math.round((ys.routineDone[r.id] / ys.days) * 100) : 0;
+                    return `<div class="flex items-center gap-2">
+                        <span class="w-[34%] shrink-0 truncate text-[11px] font-medium text-slate-200" title="${escapeHTML(r.text)}">${escapeHTML(r.text)}</span>
+                        <div class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${pct}%"></div></div>
+                        <span class="w-9 text-right text-[11px] font-bold text-amber-300 shrink-0">${pct}%</span>
+                    </div>`;
+                }).join('');
+
+            const monthExpenses = allMonths.map(m => computeSummaryStats(year, [m]).expense);
+            const maxExpense = Math.max(...monthExpenses);
+            const maxMonthIdx = maxExpense > 0 ? monthExpenses.indexOf(maxExpense) : -1;
+            const avgExpense = Math.round(ys.expense / 12);
+
+            yearBody.innerHTML = `
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 mb-1.5">기분 이모지 통계</p>
+                    <div class="space-y-1.5">${emojiRows}</div>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 mb-1">루틴 평균 달성률</p>
+                    <p class="text-2xl font-extrabold text-amber-300 leading-tight">${ys.routineAvg === null ? '-' : ys.routineAvg + '%'}</p>
+                    <div class="mt-1.5 space-y-1.5">${routineRows}</div>
+                </div>
+                <div>
+                    <p class="text-[11px] font-bold text-slate-400 mb-1">지출 합계</p>
+                    <p class="text-xl font-extrabold text-amber-300 leading-tight break-all">${formatWon(ys.expense)}</p>
+                    <p class="mt-1 text-[11px] text-slate-400">월 평균 ${formatWon(avgExpense)}</p>
+                    ${maxMonthIdx >= 0 ? `<p class="text-[11px] text-slate-400">가장 많이 쓴 달 ${maxMonthIdx + 1}월 (${formatWon(maxExpense)})</p>` : ''}
+                    <div class="mt-2.5" aria-label="월별 지출 추이 그래프">
+                        <div class="flex items-end gap-[3px] h-14 px-0.5 border-b border-slate-700/70">
+                            ${monthExpenses.map(v => {
+                                const h = maxExpense > 0 ? (v > 0 ? Math.max(8, Math.round((v / maxExpense) * 100)) : 3) : 3;
+                                return `<div class="flex-1 min-w-0 rounded-t-sm ${v > 0 ? 'bg-amber-400/85' : 'bg-slate-800'}" style="height:${h}%"></div>`;
+                            }).join('')}
+                        </div>
+                        <div class="flex gap-[3px] px-0.5 mt-0.5">
+                            ${monthExpenses.map((v, i) => `<span class="flex-1 min-w-0 text-center text-[8px] leading-none text-slate-600">${i + 1}</span>`).join('')}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // 월별 결산 (1월~12월)
+            grid.querySelectorAll('[data-summary-month]').forEach(el => el.remove());
+            const todayDate = DateUtils.parseDateStr(state.todayStr || DateUtils.toDateStr(nowKST()));
+            for (let m = 0; m < 12; m++) {
+                const st = computeSummaryStats(year, [m]);
+                const isThisMonth = year === todayDate.getFullYear() && m === todayDate.getMonth();
+                const box = document.createElement('div');
+                box.dataset.summaryMonth = String(m);
+                box.className = 'min-w-0 min-h-[170px] md:min-h-0 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/95 border border-slate-800 overflow-hidden';
+                box.innerHTML = `
+                    <div class="shrink-0 px-2.5 py-1.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between">
+                        <h3 class="text-xs font-extrabold text-slate-100">${m + 1}월</h3>
+                        ${isThisMonth ? '<span class="text-[9px] font-bold text-indigo-300">이번 달</span>' : ''}
+                    </div>
+                    <div class="flex-1 min-h-0 overflow-y-auto p-2 space-y-2">
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500">기분</p>
+                            <div class="flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5">${summaryEmojiChips(st, false)}</div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500">루틴 평균</p>
+                            <div class="flex items-center gap-1.5 mt-0.5">
+                                <div class="flex-1 min-w-0 h-1.5 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-amber-400" style="width:${st.routineAvg === null ? 0 : st.routineAvg}%"></div></div>
+                                <span class="text-[11px] font-bold text-amber-300 shrink-0">${st.routineAvg === null ? '-' : st.routineAvg + '%'}</span>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-[10px] font-bold text-slate-500">지출 합계</p>
+                            <p class="text-[12px] font-extrabold ${st.expense > 0 ? 'text-amber-300' : 'text-slate-600'} break-all">${formatWon(st.expense)}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(box);
+            }
+        }
+
+        // -------------------------------------------------------------------------
+        // 시험 뷰
+        // -------------------------------------------------------------------------
+        function addExam(name, type, date) {
+            const n = String(name || '').trim();
+            if (!n) return false;
+            state.exams.push({
+                id: `exam-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                name: n,
+                type: type === '실기' ? '실기' : '필기',
+                date: String(date || '').trim()
+            });
+            saveData();
+            renderAll();
+            return true;
+        }
+
+        function updateExam(id, patch) {
+            const target = state.exams.find(e => e.id === id);
+            if (!target) return;
+            if (typeof patch.name === 'string' && patch.name.trim()) target.name = patch.name.trim();
+            if (typeof patch.date === 'string') target.date = patch.date.trim();
+            if (patch.type === '필기' || patch.type === '실기') target.type = patch.type;
+            saveData();
+            renderAll();
+        }
+
+        function deleteExam(id) {
+            state.exams = state.exams.filter(e => e.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function startExamInlineEdit(spanEl, currentValue, placeholder, onCommit) {
+            const input = document.createElement('input');
+            input.type = 'text';
+            input.value = currentValue;
+            input.placeholder = placeholder;
+            input.className = 'w-full min-w-0 px-1.5 py-0.5 text-xs bg-slate-950 text-white border border-indigo-500 rounded focus:outline-none';
+            let done = false;
+            const commit = () => {
+                if (done) return;
+                done = true;
+                onCommit(input.value);
+            };
+            input.addEventListener('keydown', (ev) => {
+                if (ev.isComposing || ev.keyCode === 229) return;
+                if (ev.key === 'Enter') { ev.preventDefault(); commit(); }
+                else if (ev.key === 'Escape') { done = true; renderAll(); }
+            });
+            input.addEventListener('blur', commit);
+            spanEl.replaceWith(input);
+            input.focus();
+            input.select();
+        }
+
+        function renderExamView() {
+            const listEl = document.getElementById('exam-list');
+            const countEl = document.getElementById('exam-count');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = state.exams.length > 0 ? `${state.exams.length}개` : '';
+            listEl.innerHTML = '';
+            if (state.exams.length === 0) {
+                listEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-600 text-center py-10">등록된 시험이 없습니다. 위에서 시험명, 구분, 날짜를 입력해 추가하세요.</div>';
+                return;
+            }
+            state.exams.forEach(exam => {
+                const row = document.createElement('div');
+                row.className = 'group grid grid-cols-[minmax(0,1fr)_auto_28px] lg:grid-cols-[minmax(0,2fr)_56px_minmax(0,1.5fr)_28px] items-center gap-x-2 gap-y-0.5 px-2 py-1.5 rounded-lg border border-slate-700/80';
+
+                const nameSpan = document.createElement('span');
+                nameSpan.className = 'min-w-0 truncate text-sm font-semibold text-slate-100 cursor-pointer';
+                nameSpan.textContent = exam.name;
+                nameSpan.title = '눌러서 시험명 수정';
+                nameSpan.addEventListener('click', () => startExamInlineEdit(nameSpan, exam.name, '시험명', v => updateExam(exam.id, { name: v })));
+
+                const typeBadge = document.createElement('button');
+                typeBadge.type = 'button';
+                typeBadge.title = '눌러서 필기/실기 전환';
+                typeBadge.className = `justify-self-center px-2 py-0.5 rounded text-[11px] font-bold border transition ${
+                    exam.type === '실기'
+                        ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                        : 'bg-indigo-500/15 text-indigo-300 border-indigo-500/30'
+                }`;
+                typeBadge.textContent = exam.type;
+                typeBadge.addEventListener('click', () => updateExam(exam.id, { type: exam.type === '필기' ? '실기' : '필기' }));
+
+                const dateSpan = document.createElement('span');
+                dateSpan.className = `col-span-2 lg:col-span-1 order-last lg:order-none min-w-0 truncate text-xs cursor-pointer ${exam.date ? 'text-slate-300' : 'text-slate-600'}`;
+                dateSpan.textContent = exam.date || '날짜 입력';
+                dateSpan.title = '눌러서 날짜 수정';
+                dateSpan.addEventListener('click', () => startExamInlineEdit(dateSpan, exam.date, '날짜', v => updateExam(exam.id, { date: v })));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = '시험 삭제';
+                delBtn.className = 'opacity-70 sm:opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-400 rounded transition justify-self-end';
+                delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+                delBtn.addEventListener('click', () => deleteExam(exam.id));
+
+                row.appendChild(nameSpan);
+                row.appendChild(typeBadge);
+                row.appendChild(dateSpan);
+                row.appendChild(delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
+        function addMemo(text) {
+            const t = String(text || '').trim();
+            if (!t) return false;
+            state.memos.push({
+                id: `memo-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+                text: t
+            });
+            saveData();
+            renderAll();
+            return true;
+        }
+
+        function updateMemo(id, text) {
+            const target = state.memos.find(m => m.id === id);
+            if (!target) return;
+            if (String(text || '').trim()) target.text = String(text).trim();
+            saveData();
+            renderAll();
+        }
+
+        function deleteMemo(id) {
+            state.memos = state.memos.filter(m => m.id !== id);
+            saveData();
+            renderAll();
+        }
+
+        function renderMemoList() {
+            const listEl = document.getElementById('memo-list');
+            const countEl = document.getElementById('memo-count');
+            if (!listEl) return;
+            if (countEl) countEl.textContent = state.memos.length > 0 ? `${state.memos.length}줄` : '';
+            listEl.innerHTML = '';
+            if (state.memos.length === 0) {
+                listEl.innerHTML = '<div class="h-full flex items-center justify-center text-xs text-slate-600 text-center py-10">메모가 없습니다. 위 입력창에 한 줄씩 입력해 추가하세요.</div>';
+                return;
+            }
+            state.memos.forEach(memo => {
+                const row = document.createElement('div');
+                row.className = 'group flex items-start gap-2 px-2 py-1.5 rounded-lg border border-slate-700/80';
+
+                const dot = document.createElement('span');
+                dot.className = 'mt-1.5 w-1.5 h-1.5 rounded-full bg-indigo-400 shrink-0';
+
+                const textSpan = document.createElement('span');
+                textSpan.className = 'flex-1 min-w-0 text-sm text-slate-100 break-words leading-snug cursor-pointer';
+                textSpan.textContent = memo.text;
+                textSpan.title = '눌러서 수정';
+                textSpan.addEventListener('click', () => startExamInlineEdit(textSpan, memo.text, '메모', v => updateMemo(memo.id, v)));
+
+                const delBtn = document.createElement('button');
+                delBtn.type = 'button';
+                delBtn.title = '메모 삭제';
+                delBtn.className = 'opacity-70 sm:opacity-0 group-hover:opacity-100 p-0.5 text-slate-400 hover:text-rose-400 rounded transition shrink-0';
+                delBtn.innerHTML = '<i data-lucide="trash-2" class="w-3.5 h-3.5"></i>';
+                delBtn.addEventListener('click', () => deleteMemo(memo.id));
+
+                row.appendChild(dot);
+                row.appendChild(textSpan);
+                row.appendChild(delBtn);
+                listEl.appendChild(row);
+            });
+        }
+
         function renderAll() {
             updateViewToggleButtons();
             document.getElementById('view-goals').classList.add('hidden');
@@ -1827,6 +2271,8 @@
             document.getElementById('view-monthly').classList.add('hidden');
             document.getElementById('view-ledger').classList.add('hidden');
             document.getElementById('view-oneline').classList.add('hidden');
+            document.getElementById('view-summary').classList.add('hidden');
+            document.getElementById('view-memo').classList.add('hidden');
 
             if (state.viewMode === 'goals') {
                 document.getElementById('view-goals').classList.remove('hidden');
@@ -1843,6 +2289,13 @@
             } else if (state.viewMode === 'ledger') {
                 document.getElementById('view-ledger').classList.remove('hidden');
                 renderLedgerView();
+            } else if (state.viewMode === 'summary') {
+                document.getElementById('view-summary').classList.remove('hidden');
+                renderSummaryView();
+            } else if (state.viewMode === 'memo') {
+                document.getElementById('view-memo').classList.remove('hidden');
+                renderExamView();
+                renderMemoList();
             } else {
                 document.getElementById('view-oneline').classList.remove('hidden');
                 renderOnelineView();
@@ -1867,6 +2320,8 @@
             btnMonthly.className = state.viewMode === 'monthly' ? activeCls : inactiveCls;
             btnLedger.className = state.viewMode === 'ledger' ? activeCls : inactiveCls;
             btnOneline.className = state.viewMode === 'oneline' ? activeCls : inactiveCls;
+            document.getElementById('btn-view-summary').className = state.viewMode === 'summary' ? activeCls : inactiveCls;
+            document.getElementById('btn-view-memo').className = state.viewMode === 'memo' ? activeCls : inactiveCls;
         }
 
         // -------------------------------------------------------------------------
@@ -2851,8 +3306,72 @@
             });
         }
 
+        // 분류별 지출 비율 원형그래프 (해당 월 전체 기준)
+        function renderLedgerPie(year, month, totalDays) {
+            const wrap = document.getElementById('ledger-pie-wrap');
+            if (!wrap) return;
+            const totals = {};
+            let sum = 0;
+            for (let d = 1; d <= totalDays; d++) {
+                const ds = DateUtils.toDateStr(new Date(year, month, d));
+                (state.expenses[ds] || []).forEach(e => {
+                    const amt = Number(e.amount) || 0;
+                    if (amt <= 0) return;
+                    const c = e.category ? e.category : '미분류';
+                    totals[c] = (totals[c] || 0) + amt;
+                    sum += amt;
+                });
+            }
+            let entries = Object.keys(totals).map(k => [k, totals[k]]).sort((a, b) => b[1] - a[1]);
+            if (entries.length === 0 || sum <= 0) {
+                wrap.classList.add('hidden');
+                wrap.innerHTML = '';
+                return;
+            }
+            const MAX_SLICES = 6;
+            if (entries.length > MAX_SLICES) {
+                const rest = entries.slice(MAX_SLICES - 1).reduce((acc, e) => acc + e[1], 0);
+                entries = entries.slice(0, MAX_SLICES - 1);
+                entries.push(['그 외', rest]);
+            }
+            const colors = ['#f59e0b', '#6366f1', '#10b981', '#f43f5e', '#0ea5e9', '#a855f7'];
+            const R = 46, C = 48;
+            let paths = '';
+            if (entries.length === 1) {
+                paths = `<circle cx="${C}" cy="${C}" r="${R}" fill="${colors[0]}"></circle>`;
+            } else {
+                let angle = -Math.PI / 2;
+                entries.forEach(([name, val], i) => {
+                    const frac = val / sum;
+                    const next = angle + frac * Math.PI * 2;
+                    const x1 = C + R * Math.cos(angle), y1 = C + R * Math.sin(angle);
+                    const x2 = C + R * Math.cos(next), y2 = C + R * Math.sin(next);
+                    const large = frac > 0.5 ? 1 : 0;
+                    paths += `<path d="M ${C} ${C} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${R} ${R} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z" fill="${colors[i % colors.length]}" stroke="#0f172a" stroke-width="1.5"></path>`;
+                    angle = next;
+                });
+            }
+            const legend = entries.map(([name, val], i) => {
+                const pct = (val / sum) * 100;
+                const pctText = pct < 1 ? '<1%' : `${Math.round(pct)}%`;
+                return `<div class="flex items-center gap-1.5 min-w-0">
+                    <span class="w-2 h-2 rounded-sm shrink-0" style="background:${colors[i % colors.length]}"></span>
+                    <span class="flex-1 min-w-0 truncate text-[11px] text-slate-300" title="${escapeHTML(name)}">${escapeHTML(name)}</span>
+                    <span class="shrink-0 text-[11px] font-bold text-slate-100">${pctText}</span>
+                </div>`;
+            }).join('');
+            wrap.classList.remove('hidden');
+            wrap.innerHTML = `
+                <p class="text-[10px] font-bold text-slate-500 mb-1">분류별 지출 비율</p>
+                <div class="flex items-center gap-3">
+                    <svg viewBox="0 0 96 96" class="w-20 h-20 shrink-0" role="img" aria-label="분류별 지출 비율 원형그래프">${paths}</svg>
+                    <div class="flex-1 min-w-0 space-y-0.5">${legend}</div>
+                </div>`;
+        }
+
         function renderLedgerDetailList(year, month, totalDays) {
             renderLedgerCategoryFilter(year, month, totalDays);
+            renderLedgerPie(year, month, totalDays);
             const listEl = document.getElementById('ledger-detail-list');
             const countEl = document.getElementById('ledger-detail-count');
             if (!listEl) return;
@@ -4059,6 +4578,36 @@
                 state.viewMode = 'oneline';
                 renderAll();
             });
+            document.getElementById('btn-view-summary').addEventListener('click', () => {
+                state.viewMode = 'summary';
+                renderAll();
+            });
+            document.getElementById('btn-view-memo').addEventListener('click', () => {
+                state.viewMode = 'memo';
+                renderAll();
+            });
+            document.getElementById('memo-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const memoInput = document.getElementById('memo-input');
+                if (addMemo(memoInput.value)) {
+                    memoInput.value = '';
+                    memoInput.focus();
+                }
+            });
+            document.getElementById('exam-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const nameInput = document.getElementById('exam-name-input');
+                const dateInput = document.getElementById('exam-date-input');
+                const typeSelect = document.getElementById('exam-type-select');
+                if (addExam(nameInput.value, typeSelect.value, dateInput.value)) {
+                    nameInput.value = '';
+                    dateInput.value = '';
+                    typeSelect.value = '필기';
+                    nameInput.focus();
+                } else {
+                    showToast('시험명을 입력해주세요.', 'error');
+                }
+            });
 
             function moveDailyBy(days) {
                 const base = DateUtils.parseDateStr(state.selectedDateStr || state.todayStr);
@@ -4158,7 +4707,7 @@
             });
 
             document.getElementById('btn-prev').addEventListener('click', () => {
-                if (state.viewMode === 'goals') {
+                if (state.viewMode === 'goals' || state.viewMode === 'summary') {
                     state.currentYear -= 1;
                     updateSelectorsFromState();
                 } else if (state.viewMode === 'daily') {
@@ -4183,7 +4732,7 @@
             });
 
             document.getElementById('btn-next').addEventListener('click', () => {
-                if (state.viewMode === 'goals') {
+                if (state.viewMode === 'goals' || state.viewMode === 'summary') {
                     state.currentYear += 1;
                     updateSelectorsFromState();
                 } else if (state.viewMode === 'daily') {
@@ -4351,6 +4900,8 @@
                         routines: state.routines,
                         routineChecks: state.routineChecks,
                         ddays: state.ddays,
+                        exams: state.exams,
+                        memos: state.memos,
                         expenses: state.expenses
                     };
                     const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -4377,6 +4928,8 @@
                 state.routines = normalizeRoutines(state.pendingImportData.routines || []);
                 state.routineChecks = normalizeRoutineChecks(state.pendingImportData.routineChecks || {});
                 state.ddays = normalizeDdays(state.pendingImportData.ddays || []);
+                if (Array.isArray(state.pendingImportData.exams)) state.exams = normalizeExams(state.pendingImportData.exams);
+                if (Array.isArray(state.pendingImportData.memos)) state.memos = normalizeMemos(state.pendingImportData.memos);
                 state.expenses = normalizeExpenses(state.pendingImportData.expenses || {});
                 closeImportModal();
                 saveData();
@@ -4418,7 +4971,7 @@
         // =========================================================================
         // 10. 앱 초기화 실행
         // =========================================================================
-        window.addEventListener('DOMContentLoaded', () => {
+        const startApp = () => {
             loadData();
             syncTodayDate(true);
             state.selectedDateStr = state.todayStr;
@@ -4428,7 +4981,13 @@
             renderAll();
             startMidnightWatcher();
             initRealtimeSync();
-        });
+        };
+        // Firebase를 먼저 불러온 뒤 실행되므로, 이미 문서가 로드된 경우에도 바로 시작
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', startApp);
+        } else {
+            startApp();
+        }
     </script>
 </body>
 </html>
