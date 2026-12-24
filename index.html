@@ -393,7 +393,13 @@
                 <div data-cell-slot="1-5" class="min-h-[210px] lg:min-h-0 lg:col-start-1 lg:row-start-1 lg:row-span-2 flex flex-col rounded-xl sm:rounded-2xl bg-slate-900/90 border border-slate-800 overflow-hidden">
                     <div class="shrink-0 px-3 py-1.5 bg-slate-800/60 border-b border-slate-800 flex items-center justify-between">
                         <span class="text-xs font-bold text-slate-100">할 일</span>
-                        <span id="daily-todo-count" class="text-[11px] font-semibold text-slate-400">0</span>
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-14 sm:w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="daily-todo-bar" class="h-full bg-indigo-400 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <span id="daily-todo-rate" class="text-[11px] font-bold text-indigo-300 min-w-[30px] text-right">0%</span>
+                            <span id="daily-todo-count" class="text-[10px] font-semibold text-slate-400">0/0</span>
+                        </div>
                     </div>
                     <div id="daily-todo-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>
                     <form id="daily-todo-form" class="shrink-0 p-2 border-t border-slate-800 flex gap-1.5 bg-slate-900">
@@ -410,7 +416,13 @@
                 <div data-cell-slot="2-6" class="min-h-[210px] lg:min-h-0 lg:col-start-2 lg:row-start-1 lg:row-span-2 flex flex-col rounded-xl sm:rounded-2xl bg-emerald-950/20 border border-slate-800 overflow-hidden">
                     <div class="shrink-0 px-3 py-1.5 bg-emerald-950/40 border-b border-slate-800 flex items-center justify-between">
                         <span class="text-xs font-bold text-emerald-300">이벤트 / 메모</span>
-                        <span id="daily-event-count" class="text-[11px] font-semibold text-emerald-400/80">0</span>
+                        <div class="flex items-center gap-1.5">
+                            <div class="w-14 sm:w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                                <div id="daily-event-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+                            </div>
+                            <span id="daily-event-rate" class="text-[11px] font-bold text-emerald-300 min-w-[30px] text-right">0%</span>
+                            <span id="daily-event-count" class="text-[10px] font-semibold text-emerald-400/80">0/0</span>
+                        </div>
                     </div>
                     <div id="daily-event-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-1"></div>
                     <form id="daily-event-form" class="shrink-0 p-2 border-t border-slate-800 flex gap-1.5 bg-slate-900">
@@ -564,6 +576,7 @@
                         </span>
                         <span id="ledger-detail-count" class="text-[11px] font-semibold text-slate-400"></span>
                     </div>
+                    <div id="ledger-budget-wrap" class="shrink-0 px-3 py-2 border-b border-slate-800/90 bg-slate-900/95"></div>
                     <div id="ledger-category-filter" class="shrink-0 px-2 py-1.5 bg-slate-900/95 border-b border-slate-800/90 flex items-center gap-1 overflow-x-auto" aria-label="가계부 구분 필터"></div>
                     <div id="ledger-pie-wrap" class="hidden shrink-0 px-3 py-2 border-b border-slate-800/90 bg-slate-900/95"></div>
                     <div id="ledger-detail-list" class="flex-1 min-h-0 overflow-y-auto p-2 space-y-2"></div>
@@ -1070,6 +1083,7 @@
             ddays: [],
             exams: [],
             memos: [],
+            ledgerBudgets: {},
             expenses: {},
             activeExpenseDateStr: null,
             goalFilterCategory: 'ALL',
@@ -1245,6 +1259,16 @@
                 }));
         }
 
+        function normalizeLedgerBudgets(raw) {
+            const out = {};
+            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return out;
+            Object.keys(raw).forEach(k => {
+                const v = Math.round(Number(raw[k]));
+                if (/^\d{4}-\d{2}$/.test(k) && Number.isFinite(v) && v > 0) out[k] = v;
+            });
+            return out;
+        }
+
         function normalizeExpenses(raw) {
             const out = {};
             if (!raw || typeof raw !== 'object') return out;
@@ -1271,6 +1295,7 @@
                     ddays: state.ddays,
                     exams: state.exams,
                     memos: state.memos,
+                    ledgerBudgets: state.ledgerBudgets,
                     expenses: state.expenses
                 }));
             } catch (e) { /* 무시 */ }
@@ -1290,6 +1315,7 @@
                     state.ddays = normalizeDdays(parsed.ddays || []);
                     state.exams = normalizeExams(parsed.exams || []);
                     state.memos = normalizeMemos(parsed.memos || []);
+                    state.ledgerBudgets = normalizeLedgerBudgets(parsed.ledgerBudgets);
                     state.expenses = normalizeExpenses(parsed.expenses || {});
                     state.updatedAt = parsed.updatedAt || 0;
                 }
@@ -1302,6 +1328,7 @@
                     if (isEmpty(state.ddays) && ex.ddays) state.ddays = normalizeDdays(ex.ddays);
                     if (isEmpty(state.exams) && ex.exams) state.exams = normalizeExams(ex.exams);
                     if (isEmpty(state.memos) && ex.memos) state.memos = normalizeMemos(ex.memos);
+                    if (isEmpty(state.ledgerBudgets) && ex.ledgerBudgets) state.ledgerBudgets = normalizeLedgerBudgets(ex.ledgerBudgets);
                     if (isEmpty(state.expenses) && ex.expenses) state.expenses = normalizeExpenses(ex.expenses);
                 }
                 state.viewMode = 'daily';
@@ -1326,6 +1353,7 @@
                     ddays: state.ddays,
                     exams: state.exams,
                     memos: state.memos,
+                    ledgerBudgets: state.ledgerBudgets,
                     expenses: state.expenses,
                     updatedAt: state.updatedAt
                 }));
@@ -1349,6 +1377,7 @@
                             ddaysJson: JSON.stringify(state.ddays),
                             examsJson: JSON.stringify(state.exams),
                             memosJson: JSON.stringify(state.memos),
+                            ledgerBudgetsJson: JSON.stringify(state.ledgerBudgets),
                             expensesJson: JSON.stringify(state.expenses),
                             updatedAt: state.updatedAt
                         }, { merge: true });
@@ -1472,6 +1501,7 @@
                     const remoteDdays = data.ddaysJson ? normalizeDdays(JSON.parse(data.ddaysJson)) : [];
                     const remoteExams = data.examsJson ? normalizeExams(JSON.parse(data.examsJson)) : null;
                     const remoteMemos = data.memosJson ? normalizeMemos(JSON.parse(data.memosJson)) : null;
+                    const remoteBudgets = data.ledgerBudgetsJson ? normalizeLedgerBudgets(JSON.parse(data.ledgerBudgetsJson)) : null;
                     const remoteExpenses = data.expensesJson ? normalizeExpenses(JSON.parse(data.expensesJson)) : {};
 
                     const hasLocalData = Object.keys(state.todos).length > 0 || Object.keys(state.onelineEntries).length > 0 || Object.keys(state.onelineEmojis).length > 0 || state.goals.length > 0 || state.routines.length > 0 || Object.keys(state.routineChecks).length > 0 || state.ddays.length > 0 || Object.keys(state.expenses).length > 0;
@@ -1494,6 +1524,7 @@
                         // 시험 일정은 클라우드에 없거나 비어 있으면 내 기존 데이터를 유지
                         if (remoteExams && (remoteExams.length > 0 || state.exams.length === 0)) state.exams = remoteExams;
                         if (remoteMemos && (remoteMemos.length > 0 || state.memos.length === 0)) state.memos = remoteMemos;
+                        if (remoteBudgets && (Object.keys(remoteBudgets).length > 0 || Object.keys(state.ledgerBudgets).length === 0)) state.ledgerBudgets = remoteBudgets;
                         state.expenses = remoteExpenses;
                         state.updatedAt = remoteUpdatedAt;
                         localStorage.setItem(STORAGE_KEY, JSON.stringify({
@@ -1507,6 +1538,7 @@
                             ddays: state.ddays,
                             exams: state.exams,
                             memos: state.memos,
+                            ledgerBudgets: state.ledgerBudgets,
                             expenses: state.expenses,
                             updatedAt: state.updatedAt
                         }));
@@ -2823,8 +2855,20 @@
 
             const todoCountEl = document.getElementById('daily-todo-count');
             const eventCountEl = document.getElementById('daily-event-count');
-            if (todoCountEl) todoCountEl.textContent = `${todoItems.filter(i => i.completed).length}/${todoItems.length}`;
-            if (eventCountEl) eventCountEl.textContent = `${eventItems.length}`;
+            const todoDone = todoItems.filter(i => i.completed).length;
+            const eventDone = eventItems.filter(i => i.completed).length;
+            const todoRate = todoItems.length > 0 ? Math.round((todoDone / todoItems.length) * 100) : 0;
+            const eventRate = eventItems.length > 0 ? Math.round((eventDone / eventItems.length) * 100) : 0;
+            if (todoCountEl) todoCountEl.textContent = `${todoDone}/${todoItems.length}`;
+            if (eventCountEl) eventCountEl.textContent = `${eventDone}/${eventItems.length}`;
+            const setBar = (barId, rateId, rate) => {
+                const b = document.getElementById(barId);
+                const r = document.getElementById(rateId);
+                if (b) b.style.width = `${rate}%`;
+                if (r) r.textContent = `${rate}%`;
+            };
+            setBar('daily-todo-bar', 'daily-todo-rate', todoRate);
+            setBar('daily-event-bar', 'daily-event-rate', eventRate);
 
             const todoListEl = document.getElementById('daily-todo-list');
             if (todoListEl) {
@@ -2986,7 +3030,13 @@
                 const todoItems = allItems.filter(item => item.type !== 'event');
                 const eventItems = allItems.filter(item => item.type === 'event');
 
+                const todoDoneW = todoItems.filter(i => i.completed).length;
+                const eventDoneW = eventItems.filter(i => i.completed).length;
+                const todoRateW = todoItems.length > 0 ? Math.round((todoDoneW / todoItems.length) * 100) : 0;
+                const eventRateW = eventItems.length > 0 ? Math.round((eventDoneW / eventItems.length) * 100) : 0;
+
                 const card = document.createElement('div');
+                card.dataset.weekDate = dateStr;
                 card.className = `min-w-0 h-full min-h-0 rounded-xl sm:rounded-2xl border flex flex-col overflow-hidden transition-all ${
                     isToday
                         ? 'bg-slate-900 border-indigo-500 ring-1 ring-indigo-500/60 shadow-lg shadow-indigo-950/50'
@@ -3015,10 +3065,16 @@
                         <span class="text-xs sm:text-sm font-extrabold ${dateNumColor} truncate">${dateObj.getMonth() + 1}/${dateObj.getDate()}</span>
                         ${holidayName ? `<span class="text-[9px] sm:text-[10px] font-bold text-rose-300 truncate" title="${escapeHTML(holidayName)}">${escapeHTML(holidayName)}</span>` : ''}
                     </div>
-                    ${isToday
-                        ? '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-indigo-500 text-white rounded-md shrink-0">오늘</span>'
-                        : `<span class="text-[10px] font-medium text-slate-500 shrink-0">${allItems.length}</span>`
-                    }
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <div class="flex flex-col gap-[3px] w-8 sm:w-12" title="할 일 ${todoDoneW}/${todoItems.length} · 이벤트/메모 ${eventDoneW}/${eventItems.length}">
+                            <div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-indigo-400" style="width:${todoRateW}%"></div></div>
+                            <div class="h-1 bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-emerald-400" style="width:${eventRateW}%"></div></div>
+                        </div>
+                        ${isToday
+                            ? '<span class="px-1.5 py-0.5 text-[9px] font-bold bg-indigo-500 text-white rounded-md shrink-0">오늘</span>'
+                            : `<span class="text-[10px] font-medium text-slate-500 shrink-0">${allItems.length}</span>`
+                        }
+                    </div>
                 `;
 
                 const splitBody = document.createElement('div');
@@ -3518,7 +3574,68 @@
                 </div>`;
         }
 
+        // 이번 달 목표 금액 입력 + 지출 초과 여부 표시
+        function renderLedgerBudget(year, month, totalDays) {
+            const wrap = document.getElementById('ledger-budget-wrap');
+            if (!wrap) return;
+            const key = `${year}-${String(month + 1).padStart(2, '0')}`;
+            const budget = state.ledgerBudgets[key] || 0;
+            let spent = 0;
+            for (let d = 1; d <= totalDays; d++) {
+                const ds = DateUtils.toDateStr(new Date(year, month, d));
+                (state.expenses[ds] || []).forEach(e => { spent += Number(e.amount) || 0; });
+            }
+
+            let statusHtml = '<p class="mt-1 text-[11px] text-slate-500">목표 금액을 입력하면 지출 초과 여부를 보여줘요.</p>';
+            if (budget > 0) {
+                const over = spent > budget;
+                const pct = Math.round((spent / budget) * 100);
+                const diff = Math.abs(budget - spent);
+                statusHtml = `
+                    <div class="mt-1.5 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full ${over ? 'bg-rose-500' : (pct >= 80 ? 'bg-amber-400' : 'bg-emerald-400')} transition-all duration-300" style="width:${Math.min(100, pct)}%"></div>
+                    </div>
+                    <div class="mt-1 flex items-center justify-between gap-2">
+                        <span class="text-[11px] text-slate-400 truncate">지출 ${formatWon(spent)} / 목표 ${formatWon(budget)}</span>
+                        <span class="shrink-0 px-1.5 py-0.5 rounded text-[10px] font-bold border ${over ? 'bg-rose-500/15 text-rose-300 border-rose-500/40' : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'}">${over ? `${formatWon(diff)} 초과` : `${formatWon(diff)} 남음`} · ${pct}%</span>
+                    </div>`;
+            }
+
+            wrap.innerHTML = `
+                <div class="flex items-center gap-2">
+                    <label for="ledger-budget-input" class="shrink-0 text-[11px] font-bold text-slate-400">${month + 1}월 목표 금액</label>
+                    <input type="text" id="ledger-budget-input" inputmode="numeric" autocomplete="off" placeholder="예: 500000" value="${budget > 0 ? budget.toLocaleString('ko-KR') : ''}"
+                        class="flex-1 min-w-0 px-2 py-1 text-xs text-right font-semibold bg-slate-800 text-amber-200 placeholder-slate-600 border border-slate-700 rounded-lg focus:outline-none focus:border-amber-400">
+                    <span class="shrink-0 text-[11px] text-slate-500">원</span>
+                </div>
+                ${statusHtml}`;
+
+            const input = wrap.querySelector('#ledger-budget-input');
+            let committed = false;
+            const commit = () => {
+                if (committed) return;
+                committed = true;
+                const digits = String(input.value || '').replace(/[^0-9]/g, '');
+                const value = digits ? Math.round(Number(digits)) : 0;
+                const prev = state.ledgerBudgets[key] || 0;
+                if (value === prev) { renderLedgerBudget(year, month, totalDays); return; }
+                if (value > 0) state.ledgerBudgets[key] = value; else delete state.ledgerBudgets[key];
+                saveData();
+                renderAll();
+            };
+            input.addEventListener('keydown', (ev) => {
+                if (ev.isComposing || ev.keyCode === 229) return;
+                if (ev.key === 'Enter') { ev.preventDefault(); input.blur(); }
+            });
+            input.addEventListener('input', () => {
+                const digits = input.value.replace(/[^0-9]/g, '');
+                input.value = digits ? Number(digits).toLocaleString('ko-KR') : '';
+            });
+            input.addEventListener('blur', commit);
+        }
+
         function renderLedgerDetailList(year, month, totalDays) {
+            renderLedgerBudget(year, month, totalDays);
             renderLedgerCategoryFilter(year, month, totalDays);
             renderLedgerPie(year, month, totalDays);
             const listEl = document.getElementById('ledger-detail-list');
@@ -4147,8 +4264,77 @@
             fromIndex: -1,
             toIndex: -1,
             container: null,
-            draggedEl: null
+            draggedEl: null,
+            itemId: null,
+            itemCompleted: true,
+            dropNext: false
         };
+
+        function getNextDateStr(dateStr) {
+            return DateUtils.toDateStr(DateUtils.addDays(DateUtils.parseDateStr(dateStr), 1));
+        }
+
+        function moveTodoToNextDay(dateStr, id) {
+            const list = state.todos[dateStr];
+            if (!list) return;
+            const idx = list.findIndex(t => t.id === id);
+            if (idx < 0) return;
+            const item = list[idx];
+            if (item.completed) return;
+            const next = getNextDateStr(dateStr);
+            list.splice(idx, 1);
+            if (list.length === 0) delete state.todos[dateStr];
+            if (!state.todos[next]) state.todos[next] = [];
+            state.todos[next].push(item);
+            saveData();
+            renderAll();
+            if (state.activeModalDateStr) renderModalTodoList();
+            const nd = DateUtils.parseDateStr(next);
+            showToast(`다음날(${nd.getMonth() + 1}/${nd.getDate()})로 이동했습니다.`);
+        }
+
+        function showNextDayDropZone(dateStr) {
+            let zone = document.getElementById('move-next-zone');
+            if (!zone) {
+                zone = document.createElement('div');
+                zone.id = 'move-next-zone';
+                zone.className = 'fixed left-1/2 -translate-x-1/2 bottom-5 z-[80] px-4 py-2.5 rounded-xl border-2 border-dashed border-indigo-400 bg-slate-900/95 text-indigo-200 text-xs font-bold shadow-lg shadow-black/50 pointer-events-none transition-colors';
+                document.body.appendChild(zone);
+            }
+            const nd = DateUtils.parseDateStr(getNextDateStr(dateStr));
+            zone.textContent = `여기에 놓으면 다음날(${nd.getMonth() + 1}/${nd.getDate()})로 이동`;
+            zone.classList.remove('hidden', 'bg-indigo-600', 'text-white');
+            zone.classList.add('bg-slate-900/95', 'text-indigo-200');
+        }
+
+        function hideNextDayDropZone() {
+            const zone = document.getElementById('move-next-zone');
+            if (zone) zone.classList.add('hidden');
+            document.querySelectorAll('[data-week-date]').forEach(el => el.classList.remove('ring-2', 'ring-indigo-400'));
+        }
+
+        function updateNextDayDropTarget(x, y) {
+            if (!reorderState.isDragging || reorderState.itemCompleted) return;
+            const zone = document.getElementById('move-next-zone');
+            let over = false;
+            if (zone && !zone.classList.contains('hidden')) {
+                const r = zone.getBoundingClientRect();
+                over = x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+            }
+            const nextStr = getNextDateStr(reorderState.dateStr);
+            const hit = document.elementFromPoint(x, y);
+            const col = hit ? hit.closest('[data-week-date]') : null;
+            const overNextColumn = !!(col && col.dataset.weekDate === nextStr);
+            document.querySelectorAll('[data-week-date]').forEach(el => el.classList.remove('ring-2', 'ring-indigo-400'));
+            if (overNextColumn) col.classList.add('ring-2', 'ring-indigo-400');
+            reorderState.dropNext = over || overNextColumn;
+            if (zone) {
+                zone.classList.toggle('bg-indigo-600', over);
+                zone.classList.toggle('text-white', over);
+                zone.classList.toggle('bg-slate-900/95', !over);
+                zone.classList.toggle('text-indigo-200', !over);
+            }
+        }
 
         function clearLongPressTimer() {
             if (reorderState.timer) {
@@ -4157,8 +4343,16 @@
             }
         }
 
-        function handleGlobalPointerMove(clientY) {
+        function handleGlobalPointerMove(clientY, clientX) {
             if (!reorderState.isDragging || !reorderState.container) return;
+            if (typeof clientX === 'number') updateNextDayDropTarget(clientX, clientY);
+            // 다음날 이동 영역 위에서는 같은 목록 안 순서 변경 표시를 하지 않음
+            if (reorderState.dropNext) {
+                reorderState.container.querySelectorAll('[data-reorder-item="true"]').forEach(el => {
+                    el.classList.remove('border-t-2', 'border-b-2', 'border-indigo-400', 'border-emerald-400');
+                });
+                return;
+            }
             const items = Array.from(reorderState.container.querySelectorAll('[data-reorder-item="true"]'));
             if (items.length === 0) return;
 
@@ -4187,7 +4381,7 @@
             clearLongPressTimer();
             if (!reorderState.isDragging) return;
 
-            const { dateStr, isEventGroup, fromIndex, toIndex, container, draggedEl } = reorderState;
+            const { dateStr, isEventGroup, fromIndex, toIndex, container, draggedEl, itemId, dropNext, itemCompleted } = reorderState;
             if (draggedEl) {
                 draggedEl.classList.remove('opacity-60', 'scale-[1.02]', 'bg-slate-800', 'ring-1', 'ring-indigo-400');
             }
@@ -4200,7 +4394,13 @@
             reorderState.isDragging = false;
             reorderState.container = null;
             reorderState.draggedEl = null;
+            reorderState.dropNext = false;
+            hideNextDayDropZone();
 
+            if (dropNext && !itemCompleted && itemId) {
+                moveTodoToNextDay(dateStr, itemId);
+                return;
+            }
             if (fromIndex !== -1 && toIndex !== -1 && fromIndex !== toIndex) {
                 reorderTodosInSameGroup(dateStr, isEventGroup, fromIndex, toIndex);
             }
@@ -4209,7 +4409,7 @@
         window.addEventListener('pointermove', (e) => {
             if (reorderState.isDragging) {
                 e.preventDefault();
-                handleGlobalPointerMove(e.clientY);
+                handleGlobalPointerMove(e.clientY, e.clientX);
             }
         }, { passive: false });
 
@@ -4243,6 +4443,10 @@
                     reorderState.toIndex = idx;
                     reorderState.container = container;
                     reorderState.draggedEl = wrapper;
+                    reorderState.itemId = item.id;
+                    reorderState.itemCompleted = !!item.completed;
+                    reorderState.dropNext = false;
+                    if (!item.completed) showNextDayDropZone(dateStr);
 
                     wrapper.classList.add('opacity-60', 'scale-[1.02]', 'bg-slate-800', 'ring-1', 'ring-indigo-400');
                     if (navigator.vibrate) navigator.vibrate(25);
@@ -4281,7 +4485,7 @@
 
             textSpan.className = `${compact ? 'text-[11px]' : 'text-sm'} break-words leading-snug flex-1 cursor-pointer select-none ${textColorClass}`;
             textSpan.textContent = item.text;
-            textSpan.title = '눌러서 수정 / 길게 누르기: 순서 변경';
+            textSpan.title = item.completed ? '눌러서 수정 / 길게 누르기: 순서 변경' : '눌러서 수정 / 길게 누르기: 순서 변경 · 다음날로 이동';
 
             textSpan.addEventListener('click', (e) => {
                 e.stopPropagation();
@@ -5153,6 +5357,7 @@
                         ddays: state.ddays,
                         exams: state.exams,
                         memos: state.memos,
+                        ledgerBudgets: state.ledgerBudgets,
                         expenses: state.expenses
                     };
                     const blob = new Blob([JSON.stringify(exportPayload, null, 2)], { type: 'application/json;charset=utf-8' });
@@ -5181,6 +5386,7 @@
                 state.ddays = normalizeDdays(state.pendingImportData.ddays || []);
                 if (Array.isArray(state.pendingImportData.exams)) state.exams = normalizeExams(state.pendingImportData.exams);
                 if (Array.isArray(state.pendingImportData.memos)) state.memos = normalizeMemos(state.pendingImportData.memos);
+                if (state.pendingImportData.ledgerBudgets) state.ledgerBudgets = normalizeLedgerBudgets(state.pendingImportData.ledgerBudgets);
                 state.expenses = normalizeExpenses(state.pendingImportData.expenses || {});
                 closeImportModal();
                 saveData();
