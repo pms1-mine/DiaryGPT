@@ -830,6 +830,7 @@
                     <button id="btn-cancel-sync" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
                         취소
                     </button>
+                    <span id="auth-detail" class="text-xs text-slate-300" role="status">Google 인증 확인 전</span>
                     <button id="btn-save-sync" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-md">
                         Google 로그인 및 연결
                     </button>
@@ -869,7 +870,7 @@
     <!-- 애플리케이션 핵심 로직 + Firebase 실시간 자동 동기화 모듈 -->
     <script type="module">
         // Firebase(클라우드 동기화)를 불러오지 못해도 앱 전체는 정상 동작하도록 안전하게 불러옵니다.
-        let initializeApp, getApps, getAuth, GoogleAuthProvider, signInWithPopup, getFirestore, doc, setDoc, onSnapshot, getDocFromServer;
+        let initializeApp, getApps, getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut, getFirestore, doc, setDoc, onSnapshot, getDocFromServer;
         try {
             const [fbApp, fbAuth, fbStore] = await Promise.all([
                 import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
@@ -877,7 +878,7 @@
                 import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
             ]);
             ({ initializeApp, getApps } = fbApp);
-            ({ getAuth, GoogleAuthProvider, signInWithPopup } = fbAuth);
+            ({ getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } = fbAuth);
             ({ getFirestore, doc, setDoc, onSnapshot, getDocFromServer } = fbStore);
         } catch (e) {
             console.warn('Firebase를 불러오지 못해 클라우드 동기화 없이 로컬 저장으로 동작합니다.', e);
@@ -1399,6 +1400,7 @@
             if (!dot || !label) return;
 
             label.textContent = text;
+            refreshAuthUI();
             dot.className = 'w-2 h-2 rounded-full transition-colors ';
             if (status === 'connected') {
                 dot.className += 'bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.8)]';
@@ -1446,7 +1448,32 @@
             return parsed;
         }
 
+        let activeAuth = null, authUnsubscribe = null, connecting = false;
+        const ownerUid = 'rmzMfumI45Ui64yPDvJ2cxDMo1Y2';
+        function refreshAuthUI() {
+            const user = activeAuth?.currentUser;
+            const google = user && user.providerData.some(p => p.providerId === 'google.com');
+            const allowed = google && user.uid === ownerUid;
+            const button = document.getElementById('btn-save-sync');
+            const detail = document.getElementById('auth-detail');
+            if (button) {
+                button.disabled = connecting || !!(allowed && syncRuntime.ready);
+                button.textContent = connecting ? '연결 중...' : allowed ? (syncRuntime.ready ? 'Google 로그인 및 연결 완료' : '동기화 다시 연결') : 'Google 로그인 및 연결';
+            }
+            if (detail) detail.textContent = google ? ('Google: ' + (user.email || user.uid) + (allowed ? ' · 인증 완료' : ' · UID 불일치')) : 'Google 로그인 필요';
+        }
         async function initRealtimeSync(interactive = false) {
+            if (connecting) return;
+            connecting = true;
+            refreshAuthUI();
+            try {
+                await connectRealtimeSync(interactive);
+            } finally {
+                connecting = false;
+                refreshAuthUI();
+            }
+        }
+        async function connectRealtimeSync(interactive = false) {
             const generation = ++syncRuntime.generation;
             syncRuntime.ready = false;
             clearTimeout(syncRuntime.saveTimer);
@@ -1480,8 +1507,19 @@
                     app = initializeApp(configObj, appName);
                 }
                 const auth = getAuth(app);
+                if (activeAuth !== auth) {
+                    if (authUnsubscribe) authUnsubscribe();
+                    activeAuth = auth;
+                    authUnsubscribe = onAuthStateChanged(auth, user => {
+                        if (!user || user.uid !== ownerUid || !user.providerData.some(p => p.providerId === 'google.com')) {
+                            syncRuntime.ready = false;
+                            clearTimeout(syncRuntime.saveTimer);
+                        }
+                        refreshAuthUI();
+                    });
+                }
                 if (configObj.projectId !== 'since2026-smilediary') throw new Error('Firebase 프로젝트 불일치');
-                if (interactive) {
+                if (interactive && !(auth.currentUser?.uid === ownerUid && auth.currentUser.providerData.some(p => p.providerId === 'google.com'))) {
                     const provider = new GoogleAuthProvider();
                     provider.setCustomParameters({ prompt: 'select_account' });
                     updateSyncStatusUI('syncing', 'Google 계정 선택 대기 중...');
@@ -1493,6 +1531,8 @@
                     }
                 }
                 if (generation !== syncRuntime.generation) return;
+                if (!auth.currentUser || !auth.currentUser.providerData.some(p => p.providerId === 'google.com')) throw new Error('Google 인증 미완료');
+                refreshAuthUI();
                 console.info('Google UID:', auth.currentUser.uid);
                 if (auth.currentUser.uid !== 'rmzMfumI45Ui64yPDvJ2cxDMo1Y2') throw new Error('Google UID 불일치: ' + auth.currentUser.uid);
 
@@ -5331,6 +5371,7 @@
                             : JSON.stringify(meta.firebaseConfig, null, 2);
                     } catch (_) {}
                 }
+                refreshAuthUI();
                 document.getElementById('sync-modal').classList.remove('hidden');
             };
             document.getElementById('btn-open-sync-modal').addEventListener('click', openSyncModal);
@@ -5364,13 +5405,14 @@
                 }
             });
 
-            document.getElementById('btn-disconnect-sync').addEventListener('click', () => {
+            document.getElementById('btn-disconnect-sync').addEventListener('click', async () => {
                 ++syncRuntime.generation;
                 syncRuntime.ready = false;
                 clearTimeout(syncRuntime.saveTimer);
                 localStorage.removeItem(SYNC_META_KEY);
                 if (syncRuntime.unsubscribe) syncRuntime.unsubscribe();
                 syncRuntime.docRef = null;
+                if (activeAuth) { try { await signOut(activeAuth); } catch (err) { alert('로그아웃 오류: ' + (err.code || err.message)); } }
                 updateSyncStatusUI('local', '로컬 저장됨');
                 document.getElementById('sync-modal').classList.add('hidden');
                 showToast('클라우드 동기화가 해제되었습니다.');
