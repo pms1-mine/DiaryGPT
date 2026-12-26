@@ -165,7 +165,6 @@
                         <span id="sync-label" class="max-w-[110px] sm:max-w-none truncate">로컬 저장됨</span>
                     </button>
 
-                    <button id="btn-google-login" class="px-2.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] sm:text-xs font-semibold whitespace-nowrap">Google 로그인</button>
                     <!-- 실시간 클라우드 동기화 & 백업 메뉴 -->
                     <div class="relative">
                         <button id="btn-data-menu" title="실시간 동기화 설정 및 백업" class="p-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-300 hover:bg-slate-700 hover:text-white transition">
@@ -178,12 +177,12 @@
                                     <span>기기 간 완전 자동 실시간 동기화</span>
                                 </p>
                                 <p class="text-[11px] text-slate-400 mt-1 leading-snug">
-                                    동일한 <b>Google 계정</b>으로 로그인하면 폰·태블릿·PC에서 자동 동기화됩니다.
+                                    동일한 <b>동기화 방 코드</b>와 클라우드 설정을 입력하면 폰·태블릿·PC 어디서든 실시간으로 자동 반영됩니다.
                                 </p>
                             </div>
                             <button id="btn-open-sync-modal" class="w-full text-left px-4 py-2.5 text-xs font-semibold text-indigo-300 hover:bg-slate-700/80 flex items-center gap-2.5 transition">
                                 <i data-lucide="key-round" class="w-4 h-4 text-indigo-400"></i>
-                                <span>Google 계정 / 동기화 설정</span>
+                                <span>실시간 동기화 코드 / 클라우드 설정</span>
                             </button>
                             <div class="border-t border-slate-700/80 my-1"></div>
                             <button id="btn-export-json" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-200 hover:bg-slate-700/80 flex items-center gap-2.5 transition">
@@ -798,38 +797,43 @@
                     <i data-lucide="x" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div class="p-5 overflow-y-auto space-y-3 text-xs text-slate-300">
-                <div class="p-3 rounded-xl bg-indigo-950/50 border border-indigo-500/30">
-                    <p class="font-bold text-indigo-300">Google 계정</p>
-                    <p id="google-account-label" class="mt-1 break-all">로그인하지 않음 · 기기 전용</p>
-                    <p class="mt-2 text-slate-400">로그인한 계정별로 기록이 분리됩니다. 로그아웃 후에는 기기 전용 기록만 표시됩니다.</p>
+            <div class="p-5 overflow-y-auto space-y-4 text-xs text-slate-300">
+                <div class="p-3.5 rounded-xl bg-indigo-950/50 border border-indigo-500/30 space-y-1.5">
+                    <p class="font-bold text-indigo-300 text-sm">어떻게 작동하나요?</p>
+                    <p class="leading-relaxed text-slate-300">
+                        아래에 <b>나만의 동기화 방 코드</b>와 무료 Firebase 웹 앱 설정(JSON)을 한 번만 입력해 두면,
+                        폰·태블릿·PC 어디서 접속하든 <b>버튼을 누르지 않아도 실시간으로 자동 동기화</b>됩니다.
+                    </p>
                 </div>
-                <div id="firebase-config-panel" class="hidden">
-                    <label for="input-firebase-config" class="block font-bold mb-1">Firebase 웹 앱 설정 (처음 1회)</label>
-                    <textarea id="input-firebase-config" rows="5" placeholder='const firebaseConfig = { ... }' class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono text-[11px]"></textarea>
-                    <button id="btn-config-save" class="mt-2 px-3 py-2 rounded-lg bg-slate-700 text-white">설정 저장</button>
-                    <p class="mt-1 text-slate-400">기존 기기의 설정은 자동으로 읽습니다. 내장 설정이 없으면 새 기기에서 한 번 입력해야 합니다.</p>
+
+                <div>
+                    <label class="block font-bold text-slate-200 mb-1.5">1. 개인 동기화 방 코드 (필수)</label>
+                    <input type="text" id="input-sync-room" value="since2026-smilediary" readonly placeholder="예: my-secret-diary-2026 (남이 추측하기 어려운 영문/숫자)"
+                        class="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+                    <p class="text-[11px] text-slate-400 mt-1">모든 기기에서 반드시 <b>똑같은 방 코드</b>를 입력하세요.</p>
                 </div>
-                <div class="p-3 border border-slate-700 rounded-xl space-y-2">
-                    <p class="font-bold text-slate-200">기존 기록 이전 / 안전 백업</p>
-                    <p class="text-slate-400">기존 방 코드 기록은 변경하지 않습니다. 이전 버전에서 전체 JSON을 내보낸 뒤 로그인 계정에 복원하세요. 이 기기에 남은 기록도 백업할 수 있습니다.</p>
-                    <button id="btn-legacy-export" class="w-full text-left px-3 py-2 bg-slate-800 rounded-lg">이 기기의 기존 다이어리 JSON 내보내기</button>
-                    <button id="btn-guest-export" class="w-full text-left px-3 py-2 bg-slate-800 rounded-lg">기기 전용 기록 JSON 내보내기</button>
-                    <button id="btn-recovery-export" class="w-full text-left px-3 py-2 bg-slate-800 rounded-lg">현재 계정의 복구본 JSON 내보내기</button>
-                    <p class="text-amber-300">JSON에는 개인 기록이 포함되므로 공개 GitHub에 올리지 마세요.</p>
-                </div>
-                <div id="sync-conflict" class="hidden p-3 border border-amber-500/50 bg-amber-950/30 rounded-xl space-y-2">
-                    <p class="font-bold text-amber-200">서로 다른 기기에서 기록이 변경됨</p>
-                    <p>자동 업로드를 중단했습니다. 선택하지 않은 기록도 별도 로컬 복구본에 보존합니다.</p>
-                    <button id="btn-conflict-cloud" class="w-full px-3 py-2 bg-slate-700 rounded-lg">서버 기록 사용</button>
-                    <button id="btn-conflict-local" class="w-full px-3 py-2 bg-amber-700 rounded-lg">이 기기 기록으로 서버 교체</button>
+
+                <div>
+                    <label class="block font-bold text-slate-200 mb-1.5">2. 클라우드 데이터베이스 설정 (Firebase Config JSON)</label>
+                    <textarea id="input-firebase-config" rows="5" placeholder='{"apiKey":"...","authDomain":"...","projectId":"...","appId":"..."}'
+                        class="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-slate-100 font-mono text-[11px] placeholder-slate-500 focus:outline-none focus:border-indigo-500"></textarea>
+                    <p class="text-[11px] text-slate-400 mt-1">
+                        Firebase 콘솔(무료 Spark 요금제) &gt; 프로젝트 설정 &gt; 웹 앱의 <code class="text-indigo-300">firebaseConfig</code> 객체 내용을 붙여넣으세요. (한 번 설정하면 기기에 영구 저장됩니다)
+                    </p>
                 </div>
             </div>
-            <div class="px-5 py-3 bg-slate-800/80 border-t border-slate-700 flex flex-wrap justify-end gap-2">
-                <button id="btn-sync-retry" class="hidden px-3 py-2 rounded-lg bg-slate-700">재연결</button>
-                <button id="btn-disconnect-sync" class="hidden px-3 py-2 rounded-lg text-rose-300 bg-slate-800">로그아웃</button>
-                <button id="btn-cancel-sync" class="px-3 py-2 rounded-lg bg-slate-700">닫기</button>
-                <button id="btn-save-sync" class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-semibold">Google 계정으로 로그인</button>
+            <div class="px-5 py-3.5 bg-slate-800/80 border-t border-slate-700 flex items-center justify-between gap-2">
+                <button id="btn-disconnect-sync" class="px-3 py-2 rounded-xl text-xs font-semibold text-rose-400 hover:bg-rose-950/50 transition">
+                    연결 해제
+                </button>
+                <div class="flex items-center gap-2">
+                    <button id="btn-cancel-sync" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">
+                        취소
+                    </button>
+                    <button id="btn-save-sync" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 transition shadow-md">
+                        Google 로그인 및 연결
+                    </button>
+                </div>
             </div>
         </div>
     </div>
@@ -844,8 +848,8 @@
                 </button>
             </div>
             <div class="p-5 text-xs text-slate-300 space-y-2">
-                <p id="import-confirm-desc" class="leading-relaxed">불러온 백업 파일로 현재 계정의 전체 기록을 덮어쓰시겠습니까?</p>
-                <p class="text-[11px] text-amber-300">현재 데이터는 복구본으로 별도 보존됩니다. 로그인 중이면 다른 기기에도 반영됩니다.</p>
+                <p id="import-confirm-desc" class="leading-relaxed">불러온 백업 파일의 할 일 및 한줄일기 데이터로 현재 기록을 덮어쓰시겠습니까?</p>
+                <p class="text-[11px] text-amber-300">클라우드가 연결된 경우 다른 기기에도 자동으로 반영됩니다.</p>
             </div>
             <div class="px-5 py-3 bg-slate-800/80 border-t border-slate-700 flex items-center justify-end gap-2">
                 <button id="btn-cancel-import" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-700 text-slate-200 hover:bg-slate-600 transition">취소</button>
@@ -865,8 +869,7 @@
     <!-- 애플리케이션 핵심 로직 + Firebase 실시간 자동 동기화 모듈 -->
     <script type="module">
         // Firebase(클라우드 동기화)를 불러오지 못해도 앱 전체는 정상 동작하도록 안전하게 불러옵니다.
-        let initializeApp, getApps, getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, getFirestore, doc, runTransaction, serverTimestamp, onSnapshot;
-        let firebaseAvailable = false;
+        let initializeApp, getApps, getAuth, GoogleAuthProvider, signInWithPopup, getFirestore, doc, setDoc, onSnapshot, getDocFromServer;
         try {
             const [fbApp, fbAuth, fbStore] = await Promise.all([
                 import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js"),
@@ -874,11 +877,18 @@
                 import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
             ]);
             ({ initializeApp, getApps } = fbApp);
-            ({ getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } = fbAuth);
-            ({ getFirestore, doc, runTransaction, serverTimestamp, onSnapshot } = fbStore);
-            firebaseAvailable = true;
+            ({ getAuth, GoogleAuthProvider, signInWithPopup } = fbAuth);
+            ({ getFirestore, doc, setDoc, onSnapshot, getDocFromServer } = fbStore);
         } catch (e) {
             console.warn('Firebase를 불러오지 못해 클라우드 동기화 없이 로컬 저장으로 동작합니다.', e);
+            initializeApp = () => ({});
+            getApps = () => [];
+            getAuth = () => ({});
+            signInWithPopup = async () => { throw new Error("Firebase SDK unavailable"); };
+            getFirestore = () => ({});
+            doc = () => ({});
+            setDoc = async () => { throw new Error('firebase unavailable'); };
+            onSnapshot = () => () => {};
         }
 
         // =========================================================================
@@ -1084,6 +1094,16 @@
             updatedAt: 0
         };
 
+        let syncRuntime = {
+            db: null,
+            docRef: null,
+            unsubscribe: null,
+            isApplyingRemote: false,
+            saveTimer: null,
+            ready: false,
+            generation: 0
+        };
+
         // =========================================================================
         // 3. 오늘 날짜 실시간 감지 및 자동 갱신
         // =========================================================================
@@ -1269,255 +1289,108 @@
             return out;
         }
 
-        // UID별 로컬 캐시 및 클라우드 동기화 (기존 방 코드 데이터는 읽기/쓰기하지 않음).
-        const EMBEDDED_FIREBASE_CONFIG = Object.freeze({
-            "apiKey": "AIzaSyBxN9NmUNubkaRy3yS3RAQZ4zQ1LJpidAQ",
-            "authDomain": "since2026-smilediary.firebaseapp.com",
-            "projectId": "since2026-smilediary",
-            "storageBucket": "since2026-smilediary.firebasestorage.app",
-            "messagingSenderId": "681428893791",
-            "appId": "1:681428893791:web:b621d5e450a56caa1a9bea",
-            "measurementId": "G-1BEW95JGY0"
-});
-        const GOOGLE_CONFIG_KEY = 'smile_diary_google_config_v1';
-        const DATA_FIELDS = {
-            todos: normalizeTodos, onelineEntries: normalizeOnelineEntries,
-            onelineEmojis: normalizeOnelineEmojis, goals: normalizeGoals,
-            routines: normalizeRoutines, routineChecks: normalizeRoutineChecks,
-            ddays: normalizeDdays, exams: normalizeExams, memos: normalizeMemos,
-            ledgerBudgets: normalizeLedgerBudgets, expenses: normalizeExpenses
-        };
-        const arrFields = new Set(['goals','routines','ddays','exams','memos']);
-        let activeScope = 'guest', activeRecord = null, auth = null, db = null, config = null;
-        let authUnsub = null, cloudUnsub = null, cloudRef = null, generation = 0;
-        let timer = null, flight = null, conflict = null, ready = false, localOk = true;
-        const byId = id => document.getElementById(id);
-        const copy = v => JSON.parse(JSON.stringify(v));
-        const revisionId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now()+'-'+Math.random().toString(36).slice(2);
-        function blankData() {
-            return Object.fromEntries(Object.keys(DATA_FIELDS).map(k => [k, arrFields.has(k) ? [] : {}]));
-        }
-        function normalizePayload(raw) {
-            if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw Error('백업 형식 오류');
-            const result = blankData();
-            for (const [k, fn] of Object.entries(DATA_FIELDS)) {
-                if (raw[k] === undefined) continue;
-                if (!raw[k] || typeof raw[k] !== 'object' || Array.isArray(raw[k]) !== arrFields.has(k)) throw Error(k+' 데이터 형식 오류');
-                result[k] = fn(raw[k]);
-            }
-            return result;
-        }
-        function currentData() { return copy(Object.fromEntries(Object.keys(DATA_FIELDS).map(k => [k,state[k]]))); }
-        function applyPayload(data) { Object.assign(state, normalizePayload(data)); }
-        function nonempty(data) { return Object.values(data).some(v => v && Object.keys(v).length); }
-        function getStored(key) { const v = localStorage.getItem(key); return v ? JSON.parse(v) : null; }
-        function legacyData() {
-            const main = getStored(STORAGE_KEY) || {};
-            const extra = getStored(EXTRAS_STORAGE_KEY) || {};
-            const result = {...extra,...main};
-            // 구 버전의 extras 복구 방식 유지; 기존 원본 키는 수정하지 않는다.
-            for (const k of Object.keys(DATA_FIELDS)) {
-                if (extra[k] && (!result[k] || !Object.keys(result[k]).length)) result[k] = extra[k];
-            }
-            return normalizePayload(result);
-        }
-        function cacheKey(scope = activeScope) { return 'smile_diary_google_v1:'+scope; }
-        function persist() {
-            try { localStorage.setItem(cacheKey(),JSON.stringify(activeRecord)); localOk = true; return true; }
-            catch(e) { localOk = false; updateSyncStatusUI('error','로컬 저장 실패 · 백업 필요'); console.error(e); return false; }
-        }
-        function archive(data, reason) {
-            // 실패하면 덮어쓰기를 중단한다. 원본은 다운로드 또는 별도 로컬 복구본으로 보호.
-            try { localStorage.setItem(cacheKey()+':backup:'+revisionId(),JSON.stringify({app:'Smile Diary:)', archivedAt:new Date().toISOString(), reason,...data})); return true; }
-            catch(e) { showToast('안전 복구본 저장 실패. JSON 백업 후 다시 시도하세요.','error'); return false; }
-        }
-        async function exportPayload(data, label) {
-            const blob = new Blob([JSON.stringify({app:'Smile Diary:)',exportedAt:new Date().toISOString(),...data},null,2)],{type:'application/json;charset=utf-8'});
-            const status = await saveBlobFile(blob, 'smile-diary-'+label+'-'+state.todayStr+'.json');
-            if (status !== 'declined') showToast('JSON 백업을 저장했습니다.');
-        }
-        function loadScope(scope) {
-            activeScope = scope; ready = false; conflict = null; localOk = true;
-            const empty = {data:blankData(),base:null,dirty:false,id:null};
+        function saveExtrasLocal() {
             try {
-                const saved = getStored(cacheKey());
-                activeRecord = saved ? {...empty,...saved,data:normalizePayload(saved.data)} : empty;
-            } catch(e) { activeRecord = empty; localOk = false; console.error(e); showToast('로컬 캐시 읽기 오류. 원본을 확인하세요.','error'); }
-            applyPayload(activeRecord.data);
+                localStorage.setItem(EXTRAS_STORAGE_KEY, JSON.stringify({
+                    routines: state.routines,
+                    routineChecks: state.routineChecks,
+                    ddays: state.ddays,
+                    exams: state.exams,
+                    memos: state.memos,
+                    ledgerBudgets: state.ledgerBudgets,
+                    expenses: state.expenses
+                }));
+            } catch (e) { /* 무시 */ }
         }
-        function loadData() { loadScope('guest'); }
-        function refreshDiary() {
-            renderAll();
-            if (state.activeModalDateStr) renderModalTodoList();
-            if (state.activeExpenseDateStr) renderExpenseModal();
+
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    state.todos = normalizeTodos(parsed.todos || {});
+                    state.onelineEntries = normalizeOnelineEntries(parsed.onelineEntries || {});
+                    state.onelineEmojis = normalizeOnelineEmojis(parsed.onelineEmojis || {});
+                    state.goals = normalizeGoals(parsed.goals || []);
+                    state.routines = normalizeRoutines(parsed.routines || []);
+                    state.routineChecks = normalizeRoutineChecks(parsed.routineChecks || {});
+                    state.ddays = normalizeDdays(parsed.ddays || []);
+                    state.exams = normalizeExams(parsed.exams || []);
+                    state.memos = normalizeMemos(parsed.memos || []);
+                    state.ledgerBudgets = normalizeLedgerBudgets(parsed.ledgerBudgets);
+                    state.expenses = normalizeExpenses(parsed.expenses || {});
+                    state.updatedAt = parsed.updatedAt || 0;
+                }
+                const savedExtras = localStorage.getItem(EXTRAS_STORAGE_KEY);
+                if (savedExtras) {
+                    const ex = JSON.parse(savedExtras);
+                    const isEmpty = v => Array.isArray(v) ? v.length === 0 : Object.keys(v || {}).length === 0;
+                    if (isEmpty(state.routines) && ex.routines) state.routines = normalizeRoutines(ex.routines);
+                    if (isEmpty(state.routineChecks) && ex.routineChecks) state.routineChecks = normalizeRoutineChecks(ex.routineChecks);
+                    if (isEmpty(state.ddays) && ex.ddays) state.ddays = normalizeDdays(ex.ddays);
+                    if (isEmpty(state.exams) && ex.exams) state.exams = normalizeExams(ex.exams);
+                    if (isEmpty(state.memos) && ex.memos) state.memos = normalizeMemos(ex.memos);
+                    if (isEmpty(state.ledgerBudgets) && ex.ledgerBudgets) state.ledgerBudgets = normalizeLedgerBudgets(ex.ledgerBudgets);
+                    if (isEmpty(state.expenses) && ex.expenses) state.expenses = normalizeExpenses(ex.expenses);
+                }
+                state.viewMode = 'daily';
+            } catch (e) {
+                console.error('로컬 데이터 로드 오류:', e);
+            }
         }
-        function resetEditor() {
-            closeDayModal(); closeExpenseModal(); closeOnelineModal();
-            state.pendingImportData = null;
-            byId('import-confirm-modal').classList.add('hidden');
-            document.querySelectorAll('main form, #day-modal form, #expense-modal form, #oneline-modal form').forEach(f=>f.reset());
-            document.querySelectorAll('main input:not([type="checkbox"]):not([type="radio"]), main textarea, #day-modal input, #expense-modal input, #oneline-modal textarea').forEach(i=>{if(i.type!=='file')i.value='';});
-            state.goalFilterCategory = state.ledgerFilterCategory = state.onelineFilterEmoji = 'ALL';
-        }
-        function setAccountUI(user) {
-            byId('google-account-label').textContent = user ? ((user.email || 'Google 계정')+' · UID: '+user.uid) : '로그인하지 않음 · 기기 전용';
-            byId('btn-google-login').textContent = user ? '계정 / 동기화' : 'Google 로그인';
-            byId('btn-save-sync').classList.toggle('hidden',!!user);
-            byId('btn-disconnect-sync').classList.toggle('hidden',!user);
-            byId('btn-sync-retry').classList.toggle('hidden',!user);
-            byId('firebase-config-panel').classList.toggle('hidden',!!user || !!EMBEDDED_FIREBASE_CONFIG);
-        }
-        function showConflict(remote) {
-            conflict = remote;
-            updateSyncStatusUI('error','동기화 충돌 · 선택 필요');
-            byId('sync-conflict').classList.remove('hidden');
-        }
-        function clearConflict() { conflict = null; byId('sync-conflict').classList.add('hidden'); }
+
         function saveData() {
-            state.updatedAt = Date.now();
-            activeRecord.data = currentData();
-            if (activeScope !== 'guest') {
-                activeRecord.dirty = true;
-                activeRecord.id = revisionId();
+            if (!syncRuntime.isApplyingRemote) {
+                state.updatedAt = Date.now();
             }
-            persist();
-            if (activeScope === 'guest') { if(localOk) updateSyncStatusUI('local','로컬 저장됨'); return; }
-            if (conflict) return;
-            if(localOk) updateSyncStatusUI('syncing','로컬 저장 · 동기화 대기');
-            scheduleWrite();
-        }
-        function scheduleWrite(delay=250) {
-            clearTimeout(timer);
-            if (!cloudRef || !ready || conflict || !activeRecord.dirty || !localOk) return;
-            timer = setTimeout(flushCloud,delay);
-        }
-        function decodeRemote(snap) {
-            if (!snap.exists()) return {revision:'',data:blankData(),exists:false};
-            const d = snap.data();
-            if (typeof d.revision !== 'string' || typeof d.payload !== 'string') throw Error('지원하지 않는 클라우드 데이터');
-            return {revision:d.revision,data:normalizePayload(JSON.parse(d.payload)),exists:true};
-        }
-        function acceptRemote(remote) {
-            if (activeRecord.dirty && remote.revision === activeRecord.id) {
-                activeRecord.base = remote.revision; activeRecord.dirty = false; persist(); clearConflict(); return;
-            }
-            if (activeRecord.dirty) {
-                if (activeRecord.base === null && !remote.exists) { activeRecord.base = ''; persist(); }
-                if (remote.revision !== activeRecord.base) { showConflict(remote); return; }
-                scheduleWrite(); return;
-            }
-            if (remote.revision !== activeRecord.base || !ready) {
-                if (!remote.exists && nonempty(activeRecord.data) && !archive(activeRecord.data,'cloud-missing')) { showConflict(remote); return; }
-                activeRecord = {data:remote.data,base:remote.revision,dirty:false,id:null};
-                applyPayload(remote.data); persist(); refreshDiary();
-            }
-            clearConflict();
-        }
-        async function flushCloud() {
-            if (!cloudRef || !ready || !activeRecord.dirty || flight || conflict || !localOk) return;
-            const token = generation, ref = cloudRef, record = copy(activeRecord);
-            const job = {token, id:record.id};
-            flight = job;
             try {
-                const result = await runTransaction(db,async tx => {
-                    if (token !== generation) throw Error('account changed');
-                    const remote = decodeRemote(await tx.get(ref));
-                    if (token !== generation) throw Error('account changed');
-                    if (remote.revision === record.id) return {ok:true};
-                    if (remote.revision !== record.base) return {ok:false,remote};
-                    tx.set(ref,{payload:JSON.stringify(record.data), revision:record.id,updatedAt:serverTimestamp(),schemaVersion:1});
-                    return {ok:true};
-                });
-                if (token !== generation) return;
-                if (!result.ok) { showConflict(result.remote); return; }
-                activeRecord.base = record.id;
-                if (activeRecord.id === record.id) activeRecord.dirty = false;
-                persist();
-                if (!activeRecord.dirty && localOk) updateSyncStatusUI('connected','클라우드 동기화됨');
-            } catch(e) {
-                if(token===generation) { console.error(e); updateSyncStatusUI('error','동기화 대기/오류 · 로컬 유지'); }
-            } finally {
-                if(flight===job) flight=null;
-                if(token===generation && activeRecord.dirty && !conflict) scheduleWrite(3000);
+                localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                    viewMode: state.viewMode,
+                    todos: state.todos,
+                    onelineEntries: state.onelineEntries,
+                    onelineEmojis: state.onelineEmojis,
+                    goals: state.goals,
+                    routines: state.routines,
+                    routineChecks: state.routineChecks,
+                    ddays: state.ddays,
+                    exams: state.exams,
+                    memos: state.memos,
+                    ledgerBudgets: state.ledgerBudgets,
+                    expenses: state.expenses,
+                    updatedAt: state.updatedAt
+                }));
+                saveExtrasLocal();
+            } catch (e) {
+                console.error('로컬 저장 오류:', e);
             }
-        }
-        function detachCloud() {
-            generation++; clearTimeout(timer); flight=null; ready=false;
-            if(cloudUnsub) cloudUnsub();
-            cloudUnsub=null; cloudRef=null; clearConflict();
-        }
-        function connectUser(user) {
-            const scope = user && !user.isAnonymous && user.providerData.some(p=>p.providerId==='google.com')
-                ? config.projectId+':'+user.uid : 'guest';
-            detachCloud();
-            if(scope!==activeScope) { resetEditor(); loadScope(scope); refreshDiary(); }
-            setAccountUI(scope==='guest'?null:user);
-            if(scope==='guest') { if(localOk) updateSyncStatusUI('local','로컬 저장됨'); return; }
-            const token=generation;
-            cloudRef=doc(db,'diaryUsers',user.uid,'private','diary');
-            updateSyncStatusUI('syncing','클라우드 확인 중');
-            cloudUnsub=onSnapshot(cloudRef,{includeMetadataChanges:true},snap=>{
-                if(token!==generation || snap.metadata.fromCache || snap.metadata.hasPendingWrites || !localOk) return;
-                try {
-                    const remote=decodeRemote(snap);
-                    // 진행 중인 쓰기의 자체 서버 이벤트는 트랜잭션 결과에서 확인.
-                    if(flight && remote.revision===flight.id) return;
-                    acceptRemote(remote); ready=true;
-                    if(activeRecord.dirty && !conflict) scheduleWrite();
-                    if(!activeRecord.dirty && !conflict && localOk) updateSyncStatusUI('connected','클라우드 동기화됨');
-                } catch(e) { ready=false; console.error(e); updateSyncStatusUI('error','클라우드 데이터 확인 오류'); }
-            },e=>{
-                if(token===generation) { ready=false; console.error(e); updateSyncStatusUI('error','동기화 권한/연결 오류'); }
-            });
-        }
-        function readConfig() {
-            if(EMBEDDED_FIREBASE_CONFIG) return EMBEDDED_FIREBASE_CONFIG;
-            const own=getStored(GOOGLE_CONFIG_KEY);
-            if(own) return own;
-            const legacy=getStored(SYNC_META_KEY);
-            if(!legacy?.firebaseConfig) return null;
-            return typeof legacy.firebaseConfig==='string'?parseFirebaseConfigInput(legacy.firebaseConfig):legacy.firebaseConfig;
-        }
-        async function initRealtimeSync() {
-            if(!firebaseAvailable) { updateSyncStatusUI('error','Firebase 로드 실패 · 로컬 사용'); return; }
-            try {
-                config=readConfig();
-                if(!config) { updateSyncStatusUI('local','Firebase 설정 필요'); return; }
-                byId('firebase-config-panel').classList.toggle('hidden',!!EMBEDDED_FIREBASE_CONFIG);
-                byId('input-firebase-config').value=JSON.stringify(config,null,2);
-                const app=getApps().find(a=>a.name==='smile-diary-google') || initializeApp(config,'smile-diary-google');
-                auth=getAuth(app); db=getFirestore(app);
-                if(authUnsub) authUnsub();
-                authUnsub=onAuthStateChanged(auth,connectUser,e=>{console.error(e);updateSyncStatusUI('error','로그인 초기화 오류');});
-            } catch(e) { console.error(e); updateSyncStatusUI('error','Firebase 설정 오류'); }
-        }
-        async function loginGoogle() {
-            if(!firebaseAvailable) { showToast('Firebase를 불러오지 못했습니다. 새로고침 후 다시 시도하세요.','error');return; }
-            if(!auth) { showToast('Firebase 연결 초기화 실패. 새로고침 후 다시 시도하세요.','error'); return; }
-            const btn=byId('btn-save-sync'); btn.disabled=true;
-            try {
-                const provider=new GoogleAuthProvider();
-                provider.setCustomParameters({prompt:'select_account'});
-                await signInWithPopup(auth,provider);
-                byId('sync-modal').classList.add('hidden');
-            } catch(e) { showToast('로그인 실패: '+(e.code||e.message),'error'); }
-            finally { btn.disabled=false; }
-        }
-        async function logoutGoogle() {
-            if(!auth?.currentUser) return;
-            if(!localOk){showToast('로컬 저장에 실패했습니다. 먼저 JSON 백업을 저장하세요.','error');return;}
-            if(activeRecord.dirty && !confirm('아직 동기화되지 않은 기록이 이 기기의 해당 계정에 남습니다. 로그아웃할까요?')) return;
-            try { await signOut(auth); byId('sync-modal').classList.add('hidden'); }
-            catch(e) { showToast('로그아웃 실패','error'); }
-        }
-        function resolveConflict(useLocal) {
-            if(!conflict || !ready || flight) return;
-            const remote=conflict;
-            if(!confirm(useLocal?'서버 기록을 교체합니다. 서버 복구본을 이 기기에 저장한 후 진행할까요?':'이 기기의 미동기화 기록 대신 서버 기록을 사용합니다. 로컬 복구본을 저장할까요?'))return;
-            if(!archive(useLocal?remote.data:activeRecord.data,useLocal?'cloud-before-conflict':'local-before-conflict'))return;
-            clearConflict();
-            if(useLocal) { activeRecord.base=remote.revision; activeRecord.dirty=true; activeRecord.id=revisionId(); persist(); scheduleWrite(); }
-            else { activeRecord={data:remote.data,base:remote.revision,dirty:false,id:null};applyPayload(remote.data);persist();refreshDiary();if(localOk)updateSyncStatusUI('connected','클라우드 동기화됨'); }
+
+            if (syncRuntime.ready && syncRuntime.docRef && !syncRuntime.isApplyingRemote) {
+                updateSyncStatusUI('syncing', '동기화 중...');
+                clearTimeout(syncRuntime.saveTimer);
+                syncRuntime.saveTimer = setTimeout(async () => {
+                    try {
+                        if (!syncRuntime.ready || !syncRuntime.docRef) return;
+                        await setDoc(syncRuntime.docRef, {
+                            todosJson: JSON.stringify(state.todos),
+                            onelineJson: JSON.stringify(state.onelineEntries),
+                            onelineEmojisJson: JSON.stringify(state.onelineEmojis),
+                            goalsJson: JSON.stringify(state.goals),
+                            routinesJson: JSON.stringify(state.routines),
+                            routineChecksJson: JSON.stringify(state.routineChecks),
+                            ddaysJson: JSON.stringify(state.ddays),
+                            examsJson: JSON.stringify(state.exams),
+                            memosJson: JSON.stringify(state.memos),
+                            ledgerBudgetsJson: JSON.stringify(state.ledgerBudgets),
+                            expensesJson: JSON.stringify(state.expenses),
+                            updatedAt: state.updatedAt
+                        }, { merge: true });
+                        updateSyncStatusUI('connected', '클라우드 동기화됨');
+                    } catch (err) {
+                        console.error('클라우드 업로드 실패:', err);
+                        updateSyncStatusUI('error', '쓰기 오류: ' + (err.code || err.message));
+                    }
+                }, 250);
+            }
         }
 
         function updateSyncStatusUI(status, text) {
@@ -1557,7 +1430,7 @@
             } catch (_) {
                 const normalized = objBody
                     .replace(/\/\*[\s\S]*?\*\//g, '')
-                    .replace(/^\s*\/\/[^\n\r]*/gm, '')
+                    .replace(/\/\/[^\n\r]*/g, '')
                     .replace(/([{,]\s*)(['"]?)([a-zA-Z0-9_$-]+)\2\s*:/g, '$1"$3":')
                     .replace(/:\s*'((?:\\'|[^'])*)'/g, (_, val) => `: "${val.replace(/"/g, '\\"')}"`)
                     .replace(/,\s*([}\]])/g, '$1');
@@ -1567,12 +1440,149 @@
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
                 throw new Error('올바른 객체 형식이 아닙니다.');
             }
-            if (!parsed.apiKey || !parsed.projectId || !parsed.authDomain || !parsed.appId) {
-                throw new Error('apiKey, projectId, authDomain, appId 항목이 필요합니다.');
+            if (!parsed.apiKey || !parsed.projectId) {
+                throw new Error('apiKey와 projectId 항목이 반드시 포함되어야 합니다.');
             }
             return parsed;
         }
 
+        async function initRealtimeSync(interactive = false) {
+            const generation = ++syncRuntime.generation;
+            syncRuntime.ready = false;
+            clearTimeout(syncRuntime.saveTimer);
+            if (syncRuntime.unsubscribe) {
+                syncRuntime.unsubscribe();
+                syncRuntime.unsubscribe = null;
+            }
+            syncRuntime.docRef = null;
+
+            const metaRaw = localStorage.getItem(SYNC_META_KEY);
+            if (!metaRaw) {
+                updateSyncStatusUI('local', '로컬 저장됨');
+                return;
+            }
+
+            try {
+                const meta = JSON.parse(metaRaw);
+                if (!meta.roomCode || !meta.firebaseConfig) {
+                    updateSyncStatusUI('local', '로컬 저장됨');
+                    return;
+                }
+
+                updateSyncStatusUI('syncing', '클라우드 연결 중...');
+                const configObj = typeof meta.firebaseConfig === 'string'
+                    ? parseFirebaseConfigInput(meta.firebaseConfig)
+                    : meta.firebaseConfig;
+
+                const appName = 'smart-planner-sync';
+                let app = getApps().find(a => a.name === appName);
+                if (!app) {
+                    app = initializeApp(configObj, appName);
+                }
+                const auth = getAuth(app);
+                await auth.authStateReady();
+                if (!auth.currentUser || auth.currentUser.isAnonymous) {
+                    if (!interactive) { updateSyncStatusUI('local', 'Google 로그인 필요 · 동기화 설정'); return; }
+                    await signInWithPopup(auth, new GoogleAuthProvider());
+                }
+                if (generation !== syncRuntime.generation) return;
+                console.info('Google UID:', auth.currentUser.uid);
+                if (auth.currentUser.uid !== 'rmzMfumI45Ui64yPDvJ2cxDMo1Y2') throw new Error('Google UID 불일치: ' + auth.currentUser.uid);
+
+                const db = getFirestore(app);
+                if (configObj.projectId !== 'since2026-smilediary') throw new Error('Firebase 프로젝트 불일치');
+                const safeRoomId = 'since2026-smilediary';
+                const docRef = doc(db, 'artifacts', 'smart-planner-pro', 'public', 'data', 'diaries', safeRoomId);
+
+                syncRuntime.db = db;
+                syncRuntime.docRef = docRef;
+
+                let first = true;
+                const applySnapshot = (snap) => {
+                    if (generation !== syncRuntime.generation || snap.metadata.fromCache || snap.metadata.hasPendingWrites) return;
+                    if (!snap.exists()) {
+                        syncRuntime.ready = false;
+                        updateSyncStatusUI('error', '기존 서버 문서 없음 · 업로드 차단');
+                        return;
+                    }
+                    try {
+                    const data = snap.data();
+                    const remoteUpdatedAt = data.updatedAt || 0;
+                    const remoteTodos = data.todosJson ? normalizeTodos(JSON.parse(data.todosJson)) : {};
+                    const remoteOneline = data.onelineJson ? normalizeOnelineEntries(JSON.parse(data.onelineJson)) : {};
+                    const remoteEmojis = data.onelineEmojisJson ? normalizeOnelineEmojis(JSON.parse(data.onelineEmojisJson)) : {};
+                    const remoteGoals = data.goalsJson ? normalizeGoals(JSON.parse(data.goalsJson)) : [];
+                    const remoteRoutines = data.routinesJson ? normalizeRoutines(JSON.parse(data.routinesJson)) : [];
+                    const remoteRoutineChecks = data.routineChecksJson ? normalizeRoutineChecks(JSON.parse(data.routineChecksJson)) : {};
+                    const remoteDdays = data.ddaysJson ? normalizeDdays(JSON.parse(data.ddaysJson)) : [];
+                    const remoteExams = data.examsJson ? normalizeExams(JSON.parse(data.examsJson)) : null;
+                    const remoteMemos = data.memosJson ? normalizeMemos(JSON.parse(data.memosJson)) : null;
+                    const remoteBudgets = data.ledgerBudgetsJson ? normalizeLedgerBudgets(JSON.parse(data.ledgerBudgetsJson)) : null;
+                    const remoteExpenses = data.expensesJson ? normalizeExpenses(JSON.parse(data.expensesJson)) : {};
+
+                    if (first || remoteUpdatedAt >= state.updatedAt) {
+                        if (first) {
+                            const backup = localStorage.getItem(STORAGE_KEY);
+                            if (backup) localStorage.setItem(STORAGE_KEY + '_before_recovery_' + Date.now(), backup);
+                        }
+                        syncRuntime.isApplyingRemote = true;
+                        state.todos = remoteTodos;
+                        state.onelineEntries = remoteOneline;
+                        state.onelineEmojis = remoteEmojis;
+                        state.goals = remoteGoals;
+                        state.routines = remoteRoutines;
+                        state.routineChecks = remoteRoutineChecks;
+                        state.ddays = remoteDdays;
+                        // 시험 일정은 클라우드에 없거나 비어 있으면 내 기존 데이터를 유지
+                        if (remoteExams) state.exams = remoteExams;
+                        if (remoteMemos) state.memos = remoteMemos;
+                        if (remoteBudgets) state.ledgerBudgets = remoteBudgets;
+                        state.expenses = remoteExpenses;
+                        state.updatedAt = remoteUpdatedAt;
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+                            viewMode: state.viewMode,
+                            todos: state.todos,
+                            onelineEntries: state.onelineEntries,
+                            onelineEmojis: state.onelineEmojis,
+                            goals: state.goals,
+                            routines: state.routines,
+                            routineChecks: state.routineChecks,
+                            ddays: state.ddays,
+                            exams: state.exams,
+                            memos: state.memos,
+                            ledgerBudgets: state.ledgerBudgets,
+                            expenses: state.expenses,
+                            updatedAt: state.updatedAt
+                        }));
+                        saveExtrasLocal();
+                        renderAll();
+                        if (state.activeModalDateStr) renderModalTodoList();
+                        if (state.activeExpenseDateStr) renderExpenseModal();
+                        syncRuntime.isApplyingRemote = false;
+                    }
+                    first = false;
+                    syncRuntime.ready = true;
+                    updateSyncStatusUI('connected', '서버 기록 복원 · 동기화 연결됨');
+                    } catch (error) {
+                        syncRuntime.ready = false;
+                        syncRuntime.isApplyingRemote = false;
+                        updateSyncStatusUI('error', '복원 오류: ' + (error.code || error.message));
+                    }
+                };
+                const initial = await getDocFromServer(docRef);
+                applySnapshot(initial);
+                if (generation !== syncRuntime.generation || !syncRuntime.ready) return;
+                syncRuntime.unsubscribe = onSnapshot(docRef, {includeMetadataChanges: true}, applySnapshot, (error) => {
+                    syncRuntime.ready = false;
+                    console.error('실시간 수신 오류:', error);
+                    updateSyncStatusUI('error', '읽기 오류: ' + (error.code || error.message));
+                });
+            } catch (err) {
+                console.error('동기화 초기화 오류:', err);
+                syncRuntime.ready = false;
+                updateSyncStatusUI('error', '연결 오류: ' + (err.code || err.message));
+            }
+        }
 
         // =========================================================================
         // 5. 할 일 & 이벤트/메모 CRUD 및 순서 변경 (길게 눌러 드래그)
@@ -5303,48 +5313,60 @@
 
             const openSyncModal = () => {
                 dropdown.classList.add('hidden');
-                byId('sync-modal').classList.remove('hidden');
+                const metaRaw = localStorage.getItem(SYNC_META_KEY);
+                if (metaRaw) {
+                    try {
+                        const meta = JSON.parse(metaRaw);
+                        document.getElementById('input-sync-room').value = 'since2026-smilediary';
+                        document.getElementById('input-firebase-config').value = typeof meta.firebaseConfig === 'string'
+                            ? meta.firebaseConfig
+                            : JSON.stringify(meta.firebaseConfig, null, 2);
+                    } catch (_) {}
+                }
+                document.getElementById('sync-modal').classList.remove('hidden');
             };
-            ['btn-open-sync-modal','btn-sync-badge','btn-google-login'].forEach(id=>byId(id).addEventListener('click',openSyncModal));
-            ['btn-close-sync-modal','btn-cancel-sync'].forEach(id=>byId(id).addEventListener('click',()=>byId('sync-modal').classList.add('hidden')));
-            byId('btn-config-save').addEventListener('click',async ()=>{
+            document.getElementById('btn-open-sync-modal').addEventListener('click', openSyncModal);
+            document.getElementById('btn-sync-badge').addEventListener('click', openSyncModal);
+            document.getElementById('btn-close-sync-modal').addEventListener('click', () => document.getElementById('sync-modal').classList.add('hidden'));
+            document.getElementById('btn-cancel-sync').addEventListener('click', () => document.getElementById('sync-modal').classList.add('hidden'));
+
+            document.getElementById('btn-save-sync').addEventListener('click', () => {
+                const roomCode = document.getElementById('input-sync-room').value.trim();
+                const configText = document.getElementById('input-firebase-config').value.trim();
+
+                if (!roomCode) {
+                    showToast('개인 동기화 방 코드를 입력해주세요.', 'error');
+                    return;
+                }
+                if (!configText) {
+                    showToast('Firebase Config 설정을 입력해주세요.', 'error');
+                    return;
+                }
+
                 try {
-                    if(auth?.currentUser) return;
-                    const cfg=parseFirebaseConfigInput(byId('input-firebase-config').value);
-                    localStorage.setItem(GOOGLE_CONFIG_KEY,JSON.stringify(cfg));
-                    if(auth) { location.reload(); return; }
-                    await initRealtimeSync();
-                    if(auth)showToast('Firebase 설정 저장 완료. Google 로그인하세요.');
-                } catch(e){showToast(e.message,'error');}
+                    const parsedCfg = parseFirebaseConfigInput(configText);
+                    localStorage.setItem(SYNC_META_KEY, JSON.stringify({
+                        roomCode,
+                        firebaseConfig: parsedCfg
+                    }));
+                    document.getElementById('sync-modal').classList.add('hidden');
+                    initRealtimeSync(true);
+                } catch (err) {
+                    showToast(err.message || '올바른 Firebase 설정 형식이 아닙니다.', 'error');
+                }
             });
-            byId('btn-save-sync').addEventListener('click',loginGoogle);
-            byId('btn-disconnect-sync').addEventListener('click',logoutGoogle);
-            byId('btn-sync-retry').addEventListener('click',()=>{if(auth?.currentUser){if(!localOk && !persist())return;connectUser(auth.currentUser);}});
-            byId('btn-conflict-cloud').addEventListener('click',()=>resolveConflict(false));
-            byId('btn-conflict-local').addEventListener('click',()=>resolveConflict(true));
-            byId('btn-legacy-export').addEventListener('click',async ()=>{
-                try {const d=legacyData();if(!nonempty(d)){showToast('이 기기에 기존 기록이 없습니다.','error');return;}await exportPayload(d,'legacy-backup');}
-                catch(e){showToast('기존 기록을 읽거나 저장하지 못했습니다.','error');}
+
+            document.getElementById('btn-disconnect-sync').addEventListener('click', () => {
+                ++syncRuntime.generation;
+                syncRuntime.ready = false;
+                clearTimeout(syncRuntime.saveTimer);
+                localStorage.removeItem(SYNC_META_KEY);
+                if (syncRuntime.unsubscribe) syncRuntime.unsubscribe();
+                syncRuntime.docRef = null;
+                updateSyncStatusUI('local', '로컬 저장됨');
+                document.getElementById('sync-modal').classList.add('hidden');
+                showToast('클라우드 동기화가 해제되었습니다.');
             });
-            byId('btn-guest-export').addEventListener('click',async ()=>{
-                try {const d=activeScope==='guest'?currentData():getStored(cacheKey('guest'))?.data;if(!d||!nonempty(d)){showToast('기기 전용 기록이 없습니다.','error');return;}await exportPayload(d,'guest-backup');}
-                catch(e){showToast('기기 전용 백업 실패','error');}
-            });
-            byId('btn-recovery-export').addEventListener('click',async ()=>{
-                try {
-                    const prefix=cacheKey()+':backup:';
-                    const versions=Object.keys(localStorage).filter(k=>k.startsWith(prefix)).map(k=>getStored(k));
-                    if(!versions.length){showToast('별도 복구본이 없습니다.');return;}
-                    versions.sort((a,b)=>String(b.archivedAt).localeCompare(String(a.archivedAt)));
-                    const choice=prompt(versions.map((v,i)=>(i+1)+'. '+v.archivedAt+' / '+v.reason).join('\n')+'\n내보낼 번호를 입력하세요.','1');
-                    if(choice===null)return;
-                    const index=Number(choice)-1;
-                    if(!Number.isInteger(index)||!versions[index]){showToast('올바른 번호를 입력하세요.','error');return;}
-                    await exportPayload(normalizePayload(versions[index]),'recovery');
-                }catch(e){showToast('복구본 내보내기 실패','error');}
-            });
-            window.addEventListener('online',()=>{if(activeRecord.dirty)scheduleWrite(0);});
-            document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeRecord.dirty)scheduleWrite(0);});
 
             document.getElementById('btn-export-json').addEventListener('click', async () => {
                 dropdown.classList.add('hidden');
@@ -5382,29 +5404,31 @@
             document.getElementById('btn-cancel-import').addEventListener('click', closeImportModal);
             document.getElementById('btn-apply-import').addEventListener('click', () => {
                 if (!state.pendingImportData) return;
-                if (activeScope !== 'guest' && (!ready || conflict || flight)) {showToast('먼저 동기화 연결 또는 충돌 해결을 완료하세요.','error');return;}
-                try {
-                    const data=normalizePayload(state.pendingImportData);
-                    if(!archive(currentData(),'before-json-restore'))return;
-                    applyPayload(data);
-                    closeImportModal();
-                    saveData();
-                    renderAll();
-                    showToast('JSON 복원 완료 · 클라우드 상태를 확인하세요.');
-                }catch(e){showToast('백업 데이터 형식 오류','error');}
+                state.todos = normalizeTodos(state.pendingImportData.todos || {});
+                state.onelineEntries = normalizeOnelineEntries(state.pendingImportData.onelineEntries || {});
+                state.onelineEmojis = normalizeOnelineEmojis(state.pendingImportData.onelineEmojis || {});
+                state.goals = normalizeGoals(state.pendingImportData.goals || []);
+                state.routines = normalizeRoutines(state.pendingImportData.routines || []);
+                state.routineChecks = normalizeRoutineChecks(state.pendingImportData.routineChecks || {});
+                state.ddays = normalizeDdays(state.pendingImportData.ddays || []);
+                if (Array.isArray(state.pendingImportData.exams)) state.exams = normalizeExams(state.pendingImportData.exams);
+                if (Array.isArray(state.pendingImportData.memos)) state.memos = normalizeMemos(state.pendingImportData.memos);
+                if (state.pendingImportData.ledgerBudgets) state.ledgerBudgets = normalizeLedgerBudgets(state.pendingImportData.ledgerBudgets);
+                state.expenses = normalizeExpenses(state.pendingImportData.expenses || {});
+                closeImportModal();
+                saveData();
+                renderAll();
+                showToast('백업 데이터를 성공적으로 복원했습니다!');
             });
 
             document.getElementById('input-import-json').addEventListener('change', (e) => {
                 const file = e.target.files[0];
                 if (!file) return;
-                const importScope = activeScope, importGeneration = generation;
                 const reader = new FileReader();
                 reader.onload = (event) => {
                     try {
-                        if(importScope!==activeScope || importGeneration!==generation) return;
                         const imported = JSON.parse(event.target.result);
-                        if (imported && !Array.isArray(imported) && Object.keys(DATA_FIELDS).some(k=>Object.hasOwn(imported,k))) {
-                            normalizePayload(imported);
+                        if (imported && (imported.todos || imported.onelineEntries || imported.goals || imported.routines || imported.ddays || imported.expenses)) {
                             const todoDayCount = Object.keys(imported.todos || {}).length;
                             const onelineDayCount = Object.keys(imported.onelineEntries || {}).length;
                             const goalCount = Array.isArray(imported.goals) ? imported.goals.length : 0;
