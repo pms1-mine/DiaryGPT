@@ -1480,10 +1480,17 @@
                     app = initializeApp(configObj, appName);
                 }
                 const auth = getAuth(app);
-                await auth.authStateReady();
-                if (!auth.currentUser || auth.currentUser.isAnonymous) {
-                    if (!interactive) { updateSyncStatusUI('local', 'Google 로그인 필요 · 동기화 설정'); return; }
-                    await signInWithPopup(auth, new GoogleAuthProvider());
+                if (configObj.projectId !== 'since2026-smilediary') throw new Error('Firebase 프로젝트 불일치');
+                if (interactive) {
+                    const provider = new GoogleAuthProvider();
+                    provider.setCustomParameters({ prompt: 'select_account' });
+                    updateSyncStatusUI('syncing', 'Google 계정 선택 대기 중...');
+                    await signInWithPopup(auth, provider);
+                } else {
+                    await auth.authStateReady();
+                    if (!auth.currentUser || auth.currentUser.isAnonymous) {
+                        updateSyncStatusUI('local', 'Google 로그인 필요 · 동기화 설정'); return;
+                    }
                 }
                 if (generation !== syncRuntime.generation) return;
                 console.info('Google UID:', auth.currentUser.uid);
@@ -1581,6 +1588,7 @@
                 console.error('동기화 초기화 오류:', err);
                 syncRuntime.ready = false;
                 updateSyncStatusUI('error', '연결 오류: ' + (err.code || err.message));
+                if (interactive) alert('Google 로그인/연결 오류: ' + (err.code || err.message || String(err)));
             }
         }
 
